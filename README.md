@@ -1,0 +1,40 @@
+# BiblicalGenealogy
+
+**An interactive family tree of the Bible, from Adam to the apostles — version 8.21.**
+
+3,174 people and 1,152 families, with notes, Bible references and dates for every life, reign and major event. Built from the same GEDCOM file that is uploaded to Ancestry.
+
+▶️ **Use it here: [https://countinbiskitsyo.github.io/BiblicalGenealogy/](https://countinbiskitsyo.github.io/BiblicalGenealogy/)**
+
+---
+
+## What's in the explorer
+
+The page has four views, switched with the tabs at the top:
+
+1. **Family view** — one person in the middle with their ancestors above and descendants below (up to 12 generations each way). Click anyone to move to them.
+2. **Whole tree** — every person at once as a draggable web. Colour by sex, by connection to Adam, or by source.
+3. **Timeline** — every dated life drawn as a bar from about 4114 BC to AD 100, with reigns, wars and events marked, and the eras of biblical history shaded behind. Hover over an empty spot to see how many people were alive that year.
+4. **Review list** — lists for checking the tree: people with no parents, unusual dates, alternate names and more.
+
+**Search** finds anyone by name, alternate name or ID. Selecting a person opens a side panel with their dates, events, other names, where they are found in Scripture, their biography and their sources.
+
+## Sources and dates
+
+- **Scripture first.** Where the Bible and tradition disagree, the tree follows the Bible and says so in a note.
+- **Other sources** are named on each person: Josephus, Roman historians, ancient Near Eastern records, Herodotus, Maccabees, Eusebius, archaeology and tradition.
+- **Dates** are reckoned from the Hebrew (Masoretic) text, anchored to Solomon's 4th year (966 BC), the Exodus (1446 BC) and 430 years in Egypt. Adam is about 4114 BC and the Flood about 2458 BC. Kings of Judah and Israel follow Thiele's chronology.
+- **Every date is approximate.** Births not stated in any source are estimated from family generations, and each one is marked as estimated. Some biblical genealogies skip generations; where that matters, the notes explain it.
+
+## Updating
+
+Each update replaces `index.html` with the new version: **Add file → Upload files**, drop in the new `index.html`, then **Commit changes**. About a minute later the site shows the new version. The version number appears at the top right of the page.
+
+## Repository layout
+
+- `index.html` — the explorer (this is the website; all data is built in, and it also works offline if downloaded)
+- `README.md` — this page
+
+---
+
+*A personal genealogy project. Biblical references follow standard English chapter and verse numbering.*
