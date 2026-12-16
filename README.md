@@ -1,8 +1,8 @@
 # BiblicalGenealogy
 
-**An interactive family tree of the Bible, from Adam to the apostles — version 8.22.**
+**An interactive family tree of the Bible, from Adam to the apostles — version 8.24.**
 
-3,174 people and 1,152 families, with notes, Bible references and dates for every life, reign and major event. Built from the same GEDCOM file that is uploaded to Ancestry (complete_biblical_genealogy_v8.22.ged).
+3,234 people and 1,159 families, with notes, Bible references and dates for every life, reign and major event, plus marriages (with order and whether wives were concurrent), causes of death, a 'Known for' line on every person, and the writer of every book of the Bible as tradition or the text records it. Leading rulers, generals and thinkers of the ancient world who lived alongside the biblical story are included for context. Built from the same GEDCOM file that is uploaded to Ancestry (complete_biblical_genealogy_v8.24.ged).
 
 ▶️ **Use it here: [https://countinbiskitsyo.github.io/BiblicalGenealogy/](https://countinbiskitsyo.github.io/BiblicalGenealogy/)**
 
@@ -24,7 +24,7 @@ The **✦ Line of Jesus** button highlights the line from Adam to Jesus (Matthew
 ## Sources and dates
 
 - **Scripture first.** Where the Bible and tradition disagree, the tree follows the Bible and says so in a note.
-- **Other sources** are named on each person: Josephus, Roman historians, ancient Near Eastern records, Herodotus, Maccabees, Eusebius, archaeology and tradition.
+- **Other sources** are named on each person: Josephus, Roman historians, classical Greek and Roman writers, ancient Near Eastern and Egyptian records, Chinese and Indian records, Herodotus, Maccabees, Eusebius, archaeology and tradition.
 - **Dates** are reckoned from the Hebrew (Masoretic) text, anchored to Solomon's 4th year (966 BC), the Exodus (1446 BC) and 430 years in Egypt. Adam is about 4114 BC and the Flood about 2458 BC. Kings of Judah and Israel follow Thiele's chronology.
 - **Every date is approximate.** Births not stated in any source are estimated from family generations, and each one is marked as estimated. Some biblical genealogies skip generations; where that matters, the notes explain it.
 
