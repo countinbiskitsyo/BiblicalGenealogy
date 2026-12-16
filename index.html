@@ -85,9 +85,10 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 .hl .card.jl rect:first-child{stroke:var(--hl);stroke-width:4;filter:drop-shadow(0 0 6px var(--hl))}
 .hl .card.jl .bar{fill:var(--hl)}
 .hl .card.jl.sel rect:first-child{stroke:var(--pom)}
-.hl .lnk.jl.jf{stroke-opacity:.45;stroke-width:3;stroke-dasharray:7 5;filter:none}
-.hl .card.jl.jf rect:first-child{stroke-opacity:.5;stroke-width:2.5;stroke-dasharray:6 4;filter:none}
-.hl .card.jl.jf .bar{opacity:.5}
+@keyframes pm{0%,100%{filter:drop-shadow(0 0 2px var(--hl))}50%{filter:drop-shadow(0 0 12px var(--hl))}}
+@keyframes pj{0%,22%,46%,100%{filter:drop-shadow(0 0 2px var(--hl))}8%{filter:drop-shadow(0 0 13px var(--hl))}32%{filter:drop-shadow(0 0 10px var(--hl))}}
+.hl .lnk.jl,.hl .card.jl rect:first-child{animation:pm 2.8s ease-in-out infinite}
+.hl .lnk.jl.jf,.hl .card.jl.jf rect:first-child{animation:pj 1.4s linear infinite}
 .legend .jlk{display:none}.hlon .legend .jlk{display:inline}
 .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:13px;display:none;z-index:8;max-width:280px;box-shadow:0 4px 14px #0002}
 .legend{position:absolute;bottom:12px;left:12px;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mut);display:flex;gap:12px;flex-wrap:wrap}
@@ -106,7 +107,7 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 <span class="info" id="finfo"></span>
 </div>
 <svg id="fam" aria-label="Family chart"></svg>
-<div class="legend"><span><i style="background:var(--cedar)"></i>Male</span><span><i style="background:var(--fem)"></i>Female</span><span><i style="background:var(--pom)"></i>Second parent set (dashed)</span><span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus through Mary (Luke 3)</span><span class="jlk"><i style="background:var(--hl);opacity:.45"></i>Joseph&#39;s legal line (Matthew 1)</span><span>Click to inspect · double-click to recentre · drag to pan</span></div>
+<div class="legend"><span><i style="background:var(--cedar)"></i>Male</span><span><i style="background:var(--fem)"></i>Female</span><span><i style="background:var(--pom)"></i>Second parent set (dashed)</span><span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus: Mary (Luke 3) slow glow · Joseph (Matthew 1) double pulse</span><span>Click to inspect · double-click to recentre · drag to pan</span></div>
 </section>
 <section class="view" id="v-graph">
 <div class="ctrl">
@@ -130,7 +131,7 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 <span class="info" id="tinfo"></span>
 </div>
 <canvas id="tc" aria-label="Timeline of lives"></canvas>
-<div class="legend"><span><i style="background:var(--cedar)"></i>Male</span><span><i style="background:var(--fem)"></i>Female</span><span><i style="background:var(--pom)"></i>Event</span><span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus through Mary (Luke 3)</span><span class="jlk"><i style="background:var(--hl);opacity:.45"></i>Joseph&#39;s legal line (Matthew 1)</span><span>Lines join parent to child at the birth year (hover a bar to highlight its family) · a bar that fades out has no known death date · pale bar: estimated birth · click an empty spot to list who was alive that year · scroll to zoom · drag to pan</span></div>
+<div class="legend"><span><i style="background:var(--cedar)"></i>Male</span><span><i style="background:var(--fem)"></i>Female</span><span><i style="background:var(--pom)"></i>Event</span><span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus: Mary (Luke 3) slow glow · Joseph (Matthew 1) double pulse</span><span>Lines join parent to child at the birth year (hover a bar to highlight its family) · a bar that fades out has no known death date · pale bar: estimated birth · click an empty spot to list who was alive that year · scroll to zoom · drag to pan</span></div>
 </section>
 <section class="view" id="v-review"></section>
 <div class="tip" id="tip"></div>
@@ -206,9 +207,12 @@ const LINE=new Set(),LEDGE=new Set();let HL=true;
 function buildLine(){const J='I324';if(!P[J])return;LINE.add(J);const f0=parentsOf(J)[0];const st=[];if(f0){for(const x of [f0.h,f0.w])if(x){LINE.add(x);LEDGE.add(x+'|'+J);st.push(x)}}
   for(let id of st){for(;;){const f=parentsOf(id)[0];const fa=f&&(f.h||f.w);if(!fa||LINE.has(fa)&&LEDGE.has(fa+'|'+id))break;LEDGE.add(fa+'|'+id);if(LINE.has(fa))break;LINE.add(fa);id=fa}}}
 const JOS=new Set();
-function buildJos(){const J='I324';const f0=parentsOf(J)[0];if(!f0)return;const mom=f0.w,M=new Set([J]);let id=mom;while(id&&!M.has(id)){M.add(id);const f=parentsOf(id)[0];id=f&&(f.h||f.w)}for(const x of LINE)if(!M.has(x))JOS.add(x)}
+function buildJos(){const J='I324';const f0=parentsOf(J)[0];if(!f0)return;const M=new Set([J]);let id=f0.w;while(id&&!M.has(id)){M.add(id);const f=parentsOf(id)[0];id=f&&(f.h||f.w)}for(const x of LINE)if(!M.has(x))JOS.add(x)}
 const isLE=(a,b)=>LEDGE.has(a+'|'+b)||LEDGE.has(b+'|'+a);
 const isJF=(a,b)=>JOS.has(a)||JOS.has(b);
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function pulse(j){if(RM)return .6;const t=performance.now()/1000;if(!j)return .5+.5*Math.sin(t*2*Math.PI/2.8);const u=(t+.35)%1.4/1.4;return Math.max(Math.exp(-(((u-.1)/.06)**2)),.8*Math.exp(-(((u-.32)/.06)**2)))}
+let pLast=0;(function pLoop(now){requestAnimationFrame(pLoop);if(RM||!HL||document.hidden||now-pLast<50)return;pLast=now;if(view==='graph'&&typeof ginit!=='undefined'&&ginit)drawGraph();else if(view==='time')try{tDraw()}catch(e){}})(0);
 function setHL(v){HL=v;$('#hlb').setAttribute('aria-pressed',v);document.body.classList.toggle('hlon',v);g.classed('hl',v);try{localStorage.setItem('bgehl',v?'1':'0')}catch(e){}if(ginit)drawGraph();if(tinit){tBuild();tDraw()}}
 const short=s=>s.length>26?s.slice(0,25)+'…':s;
 
@@ -386,7 +390,7 @@ $('#glay').onchange=()=>{for(const n of gnodes){n.fx=n.fy=null}buildGraph();setT
 $('#gcol').onchange=()=>{legend();drawGraph()};
 $('#gre').onclick=()=>{if($('#glay').value==='spine'){buildGraph();return}for(const n of gnodes){if(n.id!=='I1'){n.fx=n.fy=null}}sim.alpha(1).restart()};
 function legend(){const m=$('#gcol').value;const L={sex:[['Male',css('--cedar')],['Female',css('--fem')],['Unknown',css('--mut')]],comp:[['Connected to Adam',css('--cedar')],['Separate tree',css('--pom')]],src:[['Bible',css('--cedar')],['Josephus',css('--pom')],['Other history',  '#c9a227'],['No citation',css('--mut')]]}[m];
-  $('#glegend').innerHTML=L.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'<span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus through Mary (Luke 3)</span><span class="jlk"><i style="background:var(--hl);opacity:.45"></i>Joseph&#39;s legal line (Matthew 1)</span><span>Drag a dot to move it · scroll to zoom</span>'}
+  $('#glegend').innerHTML=L.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+'<span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus: Mary (Luke 3) slow glow · Joseph (Matthew 1) double pulse</span><span>Drag a dot to move it · scroll to zoom</span>'}
 function colOf(n){const m=$('#gcol').value,p=n.p;
   if(m==='sex')return p.sex==='M'?css('--cedar'):p.sex==='F'?css('--fem'):css('--mut');
   if(m==='comp')return comp[p.id]===comp['I1']?css('--cedar'):css('--pom');
@@ -397,15 +401,12 @@ function drawGraph(){
   const w=cv.clientWidth,h=cv.clientHeight;ctx.save();ctx.clearRect(0,0,w,h);ctx.translate(gT.x,gT.y);ctx.scale(gT.k,gT.k);
   ctx.lineWidth=.6/gT.k;ctx.strokeStyle=css('--mut');ctx.globalAlpha=.35;ctx.beginPath();
   for(const l of glinks){ctx.moveTo(l.source.x,l.source.y);ctx.lineTo(l.target.x,l.target.y)}ctx.stroke();ctx.globalAlpha=1;
-  if(HL){const jfl=l=>JOS.has(l.source.id)||JOS.has(l.target.id)||(l.target.fam&&l.target.c?.length&&false);
-    ctx.strokeStyle=css('--hl');ctx.globalAlpha=.4;ctx.lineWidth=2/gT.k;ctx.setLineDash([6/gT.k,4/gT.k]);ctx.beginPath();
-    for(const l of glinks)if(l.jl&&jfl(l)){ctx.moveTo(l.source.x,l.source.y);ctx.lineTo(l.target.x,l.target.y)}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
-    ctx.lineWidth=3/gT.k;ctx.shadowColor=css('--hl');ctx.shadowBlur=8;ctx.beginPath();
-    for(const l of glinks)if(l.jl&&!jfl(l)){ctx.moveTo(l.source.x,l.source.y);ctx.lineTo(l.target.x,l.target.y)}ctx.stroke();ctx.shadowBlur=0}
+  if(HL){ctx.strokeStyle=css('--hl');ctx.lineWidth=3/gT.k;ctx.shadowColor=css('--hl');const jfl=l=>JOS.has(l.source.id)||JOS.has(l.target.id);
+    for(const j of [0,1]){ctx.shadowBlur=3+14*pulse(j);ctx.beginPath();for(const l of glinks)if(l.jl&&!!jfl(l)===!!j){ctx.moveTo(l.source.x,l.source.y);ctx.lineTo(l.target.x,l.target.y)}ctx.stroke()}ctx.shadowBlur=0}
   for(const n of gnodes){if(n.fam)continue;ctx.fillStyle=colOf(n);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,7);ctx.fill()}
-  if(HL){ctx.fillStyle=css('--hl');ctx.shadowColor=css('--hl');for(const n of gnodes){if(n.fam||!LINE.has(n.id))continue;const f_=JOS.has(n.id);ctx.globalAlpha=f_?.45:1;ctx.shadowBlur=f_?0:10;ctx.beginPath();ctx.arc(n.x,n.y,n.r+(f_?.8:1.6),0,7);ctx.fill()}ctx.shadowBlur=0;ctx.globalAlpha=1}
+  if(HL){ctx.fillStyle=css('--hl');ctx.shadowColor=css('--hl');const pz=[pulse(0),pulse(1)];for(const n of gnodes){if(n.fam||!LINE.has(n.id))continue;const q=pz[JOS.has(n.id)?1:0];ctx.shadowBlur=4+14*q;ctx.beginPath();ctx.arc(n.x,n.y,n.r+1.2+1.2*q,0,7);ctx.fill()}ctx.shadowBlur=0}
   for(const id of [sel,focus,hover?.id]){const n=gidx[id];if(!n||n.fam)continue;ctx.strokeStyle=css('--pom');ctx.lineWidth=2.5/gT.k;ctx.beginPath();ctx.arc(n.x,n.y,n.r+4/gT.k,0,7);ctx.stroke()}
-  if(HL&&gT.k>.25&&gT.k<=1.4){ctx.fillStyle=css('--hl');ctx.font=`600 ${12/gT.k}px Inter,sans-serif`;ctx.textAlign='center';for(const id of LINE){const n=gidx[id];if(n&&n.x!=null){ctx.save();ctx.globalAlpha=JOS.has(id)?.5:1;ctx.translate(n.x,n.y+(n.y>0?16:-10)/gT.k);if(gT.k<.6)ctx.rotate(-Math.PI/4);ctx.fillText(n.p.n,0,0);ctx.restore()}}ctx.textAlign='start'}
+  if(HL&&gT.k>.25&&gT.k<=1.4){ctx.fillStyle=css('--hl');ctx.font=`600 ${12/gT.k}px Inter,sans-serif`;ctx.textAlign='center';for(const id of LINE){const n=gidx[id];if(n&&n.x!=null){ctx.save();ctx.translate(n.x,n.y+(n.y>0?16:-10)/gT.k);if(gT.k<.6)ctx.rotate(-Math.PI/4);ctx.fillText(n.p.n,0,0);ctx.restore()}}ctx.textAlign='start'}
   if(gT.k>1.4){ctx.fillStyle=css('--ink');ctx.font=`${11/gT.k}px Inter,sans-serif`;const x0=-gT.x/gT.k,y0=-gT.y/gT.k,x1=x0+w/gT.k,y1=y0+h/gT.k;let c=0;
     for(const n of gnodes){if(n.fam||n.x<x0||n.x>x1||n.y<y0||n.y>y1)continue;if(++c>600)break;ctx.fillText(n.p.n,n.x+n.r+2/gT.k,n.y+3/gT.k)}}
   ctx.restore();
@@ -499,12 +500,12 @@ function tDraw(){
         if(foc&&(foc===pa||foc===t.p.id)){hi_.push([xc,yp,yc]);continue}
         if(isJ){jl_.push([xc,yp,yc,JOS.has(pa)||JOS.has(t.p.id)]);continue}tx.strokeStyle=css('--ink');tx.globalAlpha=dk?.38:.32;tx.lineWidth=1.2;tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke();tx.beginPath();tx.arc(xc,yp,2,0,7);tx.fillStyle=css('--ink');tx.fill()}}
     tx.globalAlpha=1;tx.strokeStyle=css('--pom');tx.fillStyle=css('--pom');tx.lineWidth=3;for(const [xc,yp,yc] of hi_){tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke();tx.beginPath();tx.arc(xc,yp,3.5,0,7);tx.fill()}tx.lineWidth=1;
-    tx.strokeStyle=css('--hl');tx.shadowColor=css('--hl');for(const [xc,yp,yc,f_] of jl_){tx.globalAlpha=f_?.45:1;tx.lineWidth=f_?1.5:2.5;tx.shadowBlur=f_?0:6;tx.setLineDash(f_?[5,4]:[]);tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke()}tx.setLineDash([]);tx.shadowBlur=0;tx.lineWidth=1;tx.globalAlpha=1}
+    tx.globalAlpha=1;tx.strokeStyle=css('--hl');tx.lineWidth=2.5;tx.shadowColor=css('--hl');const pz_=[pulse(0),pulse(1)];for(const [xc,yp,yc,f_] of jl_){tx.shadowBlur=2+12*pz_[f_?1:0];tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke()}tx.shadowBlur=0;tx.lineWidth=1}
   for(const t of TI){const y=TOP+PAD+t.l*LH+oy;if(y<TOP-LH||y>h)continue;const xa=X(t.s),xb=X(t.e);if(xb<0||xa>w)continue;
     const c=t.p.sex==='F'?css('--fem'):t.p.sex==='M'?css('--cedar'):css('--mut');tx.fillStyle=c;
     const bw=Math.max(2,xb-xa);
     if(t.eOk){tx.globalAlpha=t.sOk?.9:.38;tx.fillRect(xa,y,bw,LH-5)}else{const gr=tx.createLinearGradient(xa,0,xa+bw,0);gr.addColorStop(0,c);gr.addColorStop(.45,c);gr.addColorStop(1,'rgba(0,0,0,0)');tx.fillStyle=gr;tx.globalAlpha=t.sOk?.85:.45;tx.fillRect(xa,y,bw,LH-5);tx.fillStyle=c}
-    if(t.jl){const f_=JOS.has(t.p.id);tx.globalAlpha=f_?.5:1;tx.strokeStyle=css('--hl');tx.lineWidth=f_?1.5:2.5;tx.shadowColor=css('--hl');tx.shadowBlur=f_?0:6;tx.setLineDash(f_?[5,3]:[]);tx.strokeRect(xa,y,Math.max(2,xb-xa),LH-5);tx.setLineDash([]);tx.shadowBlur=0;tx.globalAlpha=1}
+    if(t.jl){tx.globalAlpha=1;tx.strokeStyle=css('--hl');tx.lineWidth=2.5;tx.shadowColor=css('--hl');tx.shadowBlur=2+12*pulse(JOS.has(t.p.id)?1:0);tx.strokeRect(xa,y,Math.max(2,xb-xa),LH-5);tx.shadowBlur=0}
     if(t.jl&&!t.eOk){}
     if(t.p.id===sel||t.p.id===thov?.p.id){tx.globalAlpha=1;tx.strokeStyle=css('--pom');tx.lineWidth=2;tx.strokeRect(xa-1,y-1,Math.max(2,xb-xa)+2,LH-3)}
     tx.globalAlpha=1;
