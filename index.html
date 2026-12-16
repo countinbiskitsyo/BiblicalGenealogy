@@ -179,7 +179,7 @@ async function load(){
   ALL=Object.values(P);
   buildLine();
   for(const p of ALL){p.key=(p.n+' '+p.aka.join(' ')).toLowerCase()}
-  $('#stat').textContent=`v${D.v} · ${ALL.length.toLocaleString()} people · ${D.F.length.toLocaleString()} families`;
+  $('#stat').textContent=`v${APPV} · ${ALL.length.toLocaleString()} people · ${D.F.length.toLocaleString()} families`;
   $('#load').remove();
   const h=location.hash.match(/^#p-(I\d+)$/);if(h&&P[h[1]]){focus=h[1]}
   select(focus);drawFamily();
@@ -191,6 +191,7 @@ const fmtD=s=>{if(!s)return'';s=String(s);const m=s.match(/^FROM (.+) TO (.+)$/)
 const yr=s=>{if(!s)return null;s=String(s).replace(/^FROM /,'').split(' TO ')[0];const m=s.match(/(\d+)( B\.C\.)?$/);return m?(m[2]?-+m[1]:+m[1]):null};
 const yr2=s=>{const m=String(s||'').match(/ TO (.+)$/);return m?yr(m[1]):null};
 const life=p=>{const b=p.b,d=p.d;if(b||d)return (fmtD(b)||'?')+' – '+(fmtD(d)||(p.dead?'?':''));return ''};
+const APPV='8.21.2';
 const LINE=new Set(),LEDGE=new Set();let HL=true;
 function buildLine(){const J='I324';if(!P[J])return;LINE.add(J);const f0=parentsOf(J)[0];const st=[];if(f0){for(const x of [f0.h,f0.w])if(x){LINE.add(x);LEDGE.add(x+'|'+J);st.push(x)}}
   for(let id of st){for(;;){const f=parentsOf(id)[0];const fa=f&&(f.h||f.w);if(!fa||LINE.has(fa)&&LEDGE.has(fa+'|'+id))break;LEDGE.add(fa+'|'+id);if(LINE.has(fa))break;LINE.add(fa);id=fa}}}

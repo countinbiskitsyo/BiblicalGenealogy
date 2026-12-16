@@ -1,8 +1,8 @@
 # BiblicalGenealogy
 
-**An interactive family tree of the Bible, from Adam to the apostles — version 8.21.**
+**An interactive family tree of the Bible, from Adam to the apostles — version 8.21.2.**
 
-3,174 people and 1,152 families, with notes, Bible references and dates for every life, reign and major event. Built from the same GEDCOM file that is uploaded to Ancestry.
+3,174 people and 1,152 families, with notes, Bible references and dates for every life, reign and major event. Built from the same GEDCOM file that is uploaded to Ancestry (data version 8.21).
 
 ▶️ **Use it here: [https://countinbiskitsyo.github.io/BiblicalGenealogy/](https://countinbiskitsyo.github.io/BiblicalGenealogy/)**
 
@@ -28,7 +28,7 @@ The page has four views, switched with the tabs at the top:
 
 ## Updating
 
-Each update replaces `index.html` with the new version: **Add file → Upload files**, drop in the new `index.html`, then **Commit changes**. About a minute later the site shows the new version. The version number appears at the top right of the page.
+Each update replaces `index.html` with the new version: **Add file → Upload files**, drop in the new `index.html`, then **Commit changes**. About a minute later the site shows the new version. The version number at the top right of the page always matches the version on this README, so you can tell at a glance whether the site is up to date.
 
 ## Repository layout
 
