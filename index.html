@@ -85,6 +85,8 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 .hl .card.jl rect:first-child{stroke:var(--hl);stroke-width:3;filter:drop-shadow(0 0 6px var(--hl))}
 .hl .card.jl .bar{fill:var(--hl)}
 .hl .card.jl.sel rect:first-child{stroke:var(--pom)}
+.card.dup rect:first-child{stroke-dasharray:5 4;opacity:.55}.card.dup .bar{opacity:.35}
+.far text{display:none}.far .lnk.jl,.far .card.jl rect:first-child{animation:none!important;filter:none!important}
 @keyframes pm{0%,100%{filter:drop-shadow(0 0 1px var(--hl))}50%{filter:drop-shadow(0 0 6px var(--hl))}}
 @keyframes pj{0%,22%,46%,100%{filter:drop-shadow(0 0 1px var(--hl))}8%{filter:drop-shadow(0 0 7px var(--hl))}32%{filter:drop-shadow(0 0 5px var(--hl))}}
 .hl .lnk.jl,.hl .card.jl rect:first-child{animation:pm 2.8s ease-in-out infinite}
@@ -100,8 +102,8 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 <div class="load" id="load">Loading tree data… <span id="loadp"></span></div>
 <section class="view on" id="v-family">
 <div class="ctrl">
-<label>Ancestors <select id="anc"></select></label>
-<label>Descendants <select id="desc"></select></label>
+<label title="How many generations of parents, grandparents and so on to show above the person">Generations up <select id="anc"></select></label>
+<label title="How many generations of children, grandchildren and so on to show below the person">Generations down <select id="desc"></select></label>
 <button id="fit" title="Fit chart to screen">Fit</button>
 <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
 <span class="info" id="finfo"></span>
@@ -202,7 +204,7 @@ const fmtD=s=>{if(!s)return'';s=String(s);const m=s.match(/^FROM (.+) TO (.+)$/)
 const yr=s=>{if(!s)return null;s=String(s).replace(/^FROM /,'').split(' TO ')[0];const m=s.match(/(\d+)( B\.C\.)?$/);return m?(m[2]?-+m[1]:+m[1]):null};
 const yr2=s=>{const m=String(s||'').match(/ TO (.+)$/);return m?yr(m[1]):null};
 const life=p=>{const b=p.b,d=p.d;if(b||d)return (fmtD(b)||'?')+' – '+(fmtD(d)||(p.dead?'?':''));return ''};
-const APPV='8.28';
+const APPV='8.29';
 const LINE=new Set(),LEDGE=new Set();let HL=true;
 function buildLine(){const J='I324';if(!P[J])return;LINE.add(J);const f0=parentsOf(J)[0];const st=[];if(f0){for(const x of [f0.h,f0.w])if(x){LINE.add(x);LEDGE.add(x+'|'+J);st.push(x)}}
   for(let id of st){for(;;){const f=parentsOf(id)[0];const fa=f&&(f.h||f.w);if(!fa||LINE.has(fa)&&LEDGE.has(fa+'|'+id))break;LEDGE.add(fa+'|'+id);if(LINE.has(fa))break;LINE.add(fa);id=fa}}}
@@ -217,51 +219,52 @@ function setHL(v){HL=v;$('#hlb').setAttribute('aria-pressed',v);document.body.cl
 const short=s=>s.length>26?s.slice(0,25)+'…':s;
 
 const anc=$('#anc'),desc=$('#desc');
-for(let i=0;i<=12;i++){anc.add(new Option(i,i));desc.add(new Option(i,i))}
+for(const i of [0,1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50,60,80,'All']){const v=i==='All'?999:i;anc.add(new Option(i,v));desc.add(new Option(i,v))}
 anc.value=3;desc.value=2;
-try{const s=JSON.parse(localStorage.getItem('bge')||'{}');if(s.a!=null)anc.value=s.a;if(s.d!=null)desc.value=s.d}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('bge')||'{}');if(s.a!=null)anc.value=s.a;if(s.d!=null)desc.value=s.d}catch(e){}if(anc.selectedIndex<0)anc.value=12;if(desc.selectedIndex<0)desc.value=12;
 const saveSet=()=>{try{localStorage.setItem('bge',JSON.stringify({a:anc.value,d:desc.value}))}catch(e){}};
 
 const svg=d3.select('#fam'),g=svg.append('g');
 try{HL=localStorage.getItem('bgehl')!=='0'}catch(e){}
 $('#hlb').onclick=()=>setHL(!HL);
-const zoom=d3.zoom().scaleExtent([.05,3]).on('zoom',e=>g.attr('transform',e.transform));
+const zoom=d3.zoom().scaleExtent([.002,3]).on('zoom',e=>{g.attr('transform',e.transform);g.classed('far',e.transform.k<.3)});
 svg.call(zoom).on('dblclick.zoom',null);
 const CW=210,CH=70,GX=24,GY=56;
 let famBox=null;
 
 function buildDesc(id,depth,max,seen){
-  const node={id,children:[]};
-  if(depth<max){for(const c of childrenOf(id)){if(seen.n>1500)break;seen.n++;node.children.push(buildDesc(c,depth+1,max,seen))}}
+  const node={id,children:[]};if(depth&&seen.s.has(id)){node.dup=1;return node}seen.s.add(id);
+  if(depth<max){for(const c of childrenOf(id)){if(seen.n>8000)break;seen.n++;node.children.push(buildDesc(c,depth+1,max,seen))}}
   return node;
 }
 function buildAnc(id,depth,max,seen){
-  const node={id,children:[]};
-  if(depth<max){parentsOf(id).forEach((f,i)=>{for(const pid of [f.h,f.w])if(pid&&seen.n<1500){seen.n++;const ch=buildAnc(pid,depth+1,max,seen);ch.alt=i>0;node.children.push(ch)}})}
+  const node={id,children:[]};if(depth&&seen.s.has(id)){node.dup=1;return node}seen.s.add(id);
+  const rk=x=>LINE.has(x)&&!JOS.has(x)?0:1;
+  if(depth<max){parentsOf(id).forEach((f,i)=>{for(const pid of [f.h,f.w].filter(Boolean).sort((a,b)=>rk(a)-rk(b)))if(seen.n<8000){seen.n++;const ch=buildAnc(pid,depth+1,max,seen);ch.alt=i>0;node.children.push(ch)}})}
   return node;
 }
 function drawFamily(){
   g.selectAll('*').remove();
-  const seen={n:0};
+  const seen={n:0,s:new Set()};
   const dt=d3.tree().nodeSize([CW+GX,CH+GY]).separation((a,b)=>a.parent===b.parent?1:1.15);
   const dh=dt(d3.hierarchy(buildDesc(focus,0,+desc.value,seen)));
-  const ah=dt(d3.hierarchy(buildAnc(focus,0,+anc.value,seen)));
+  seen.s.delete(focus);const ah=dt(d3.hierarchy(buildAnc(focus,0,+anc.value,seen)));
   ah.each(n=>{n.y=-n.y});
   const nodes=[...dh.descendants(),...ah.descendants().slice(1)];
   const links=[...dh.links(),...ah.links()];
   g.append('g').selectAll('path').data(links).join('path').attr('class',d=>'lnk'+(d.target.data.alt?' alt':'')+(isLE(d.source.data.id,d.target.data.id)?' jl'+(isJF(d.source.data.id,d.target.data.id)?' jf':''):''))
     .attr('d',d=>{const sx=d.source.x,sy=d.source.y,tx=d.target.x,ty=d.target.y,dir=ty>sy?1:-1,my=sy+dir*(CH/2+GY/2);return `M${sx},${sy+dir*CH/2}V${my}H${tx}V${ty-dir*CH/2}`});
-  const cards=g.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>{const p=P[d.data.id];return 'card '+p.sex+(LINE.has(d.data.id)?' jl'+(JOS.has(d.data.id)?' jf':''):'')+(d.data.id===focus&&d.depth===0?' focus':'')+(d.data.id===sel?' sel':'')})
+  const cards=g.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>{const p=P[d.data.id];return 'card '+p.sex+(LINE.has(d.data.id)?' jl'+(JOS.has(d.data.id)?' jf':''):'')+(d.data.id===focus&&d.depth===0?' focus':'')+(d.data.id===sel?' sel':'')+(d.data.dup?' dup':'')})
     .attr('transform',d=>`translate(${d.x-CW/2},${d.y-CH/2})`)
     .on('click',(e,d)=>{select(d.data.id)}).on('dblclick',(e,d)=>{setFocus(d.data.id)});
   cards.append('rect').attr('width',CW).attr('height',CH).attr('rx',10);
   cards.append('rect').attr('class','bar').attr('width',6).attr('height',CH-16).attr('x',0).attr('y',8).attr('rx',3);
   cards.append('text').attr('class','nm').attr('x',14).attr('y',22).text(d=>short(P[d.data.id].n));
-  cards.append('text').attr('class','sub').attr('x',14).attr('y',40).text(d=>{const p=P[d.data.id];return short(p.t||life(p)||(p.aka[0]?'aka '+p.aka[0]:''))});
-  cards.append('text').attr('class','sub').attr('x',14).attr('y',58).text(d=>{const s=spousesOf(d.data.id).map(x=>P[x].n);return s.length?short('∞ '+s.join(', ')):(childrenOf(d.data.id).length?(n=>n+(n===1?' child':' children'))(childrenOf(d.data.id).length):'')});
+  cards.append('text').attr('class','sub').attr('x',14).attr('y',40).text(d=>{if(d.data.dup)return '↗ shown elsewhere in this view';const p=P[d.data.id];return short(p.t||life(p)||(p.aka[0]?'aka '+p.aka[0]:''))});
+  cards.append('text').attr('class','sub').attr('x',14).attr('y',58).text(d=>{if(d.data.dup)return '';const s=spousesOf(d.data.id).map(x=>P[x].n);return s.length?short('∞ '+s.join(', ')):(childrenOf(d.data.id).length?(n=>n+(n===1?' child':' children'))(childrenOf(d.data.id).length):'')});
   cards.filter(d=>P[d.data.id].famc.length>1).append('text').attr('class','flag').attr('x',CW-10).attr('y',22).attr('text-anchor','end').text('2×');
   famBox={x0:d3.min(nodes,n=>n.x)-CW,x1:d3.max(nodes,n=>n.x)+CW,y0:d3.min(nodes,n=>n.y)-CH,y1:d3.max(nodes,n=>n.y)+CH};
-  $('#finfo').textContent=`${nodes.length} cards`+(seen.n>=1500?' (capped at 1,500, lower the depth)':'');
+  $('#finfo').textContent=`${nodes.filter(n=>!n.data.dup).length.toLocaleString()} people`+(seen.n>=8000?' (capped at 8,000, lower the generations)':'');
   g.selectAll('.lnk.jl').raise();g.classed('hl',HL);document.body.classList.toggle('hlon',HL);$('#hlb').setAttribute('aria-pressed',HL);
   fitFamily(false,true);
 }

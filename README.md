@@ -1,8 +1,8 @@
 # BiblicalGenealogy
 
-**An interactive family tree of the Bible, from Adam to the apostles — version 8.28.**
+**An interactive family tree of the Bible, from Adam to the apostles — version 8.29.**
 
-3,234 people and 1,159 families, with notes, Bible references and dates for every life, reign and major event, plus marriages (with order and whether wives were concurrent), causes of death, a 'Known for' line on every person, and the writer of every book of the Bible as tradition or the text records it. Leading rulers, generals and thinkers of the ancient world who lived alongside the biblical story are included for context. Built from the same GEDCOM file that is uploaded to Ancestry (complete_biblical_genealogy_v8.28.ged).
+3,234 people and 1,159 families, with notes, Bible references and dates for every life, reign and major event, plus marriages (with order and whether wives were concurrent), causes of death, a 'Known for' line on every person, and the writer of every book of the Bible as tradition or the text records it. Leading rulers, generals and thinkers of the ancient world who lived alongside the biblical story are included for context. Built from the same GEDCOM file that is uploaded to Ancestry (complete_biblical_genealogy_v8.29.ged).
 
 ▶️ **Use it here: [https://countinbiskitsyo.github.io/BiblicalGenealogy/](https://countinbiskitsyo.github.io/BiblicalGenealogy/)**
 
@@ -12,7 +12,7 @@
 
 The page has four views, switched with the tabs at the top:
 
-1. **Family view** — one person in the middle with their ancestors above and descendants below (up to 12 generations each way). Click anyone to move to them.
+1. **Family view** — one person in the middle with their ancestors above and descendants below. Choose up to 80 generations, or All, in each direction. Everyone appears once: where two lines meet, the second appearance is a small dashed card marked "shown elsewhere". Click anyone to move to them.
 2. **Whole tree** — every person at once. The default layout runs the line of Jesus straight across from Adam to Jesus with everyone else arranged around it by era; a free-web layout is also available.
 3. **Timeline** — every dated life drawn as a bar on a real time scale from about 4114 BC to AD 100. In **Family tree on time** mode every family is grouped together like an Ancestry tree: spouses and children sit right beside their parents, and the line of Jesus runs straight across the middle from Adam to Jesus with the other families branching above and below it. The line glows softly, with Mary's line (Luke 3) and Joseph's line (Matthew 1) each pulsing differently. Families not connected to Adam are kept in their own area below the main tree, and each child's bar hangs from its parent's bar at the year of birth, so generations step forward through history and you can see who overlapped whom. Click an empty spot to list everyone alive in that year; hover a bar to highlight its parents and children. Each era of biblical history has its own colour. Reigns, wars and events are marked, and a bar that fades out has no known death date.
 4. **Review list** — lists for checking the tree: people with no parents, unusual dates, alternate names and more.
