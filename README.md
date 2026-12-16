@@ -1,6 +1,6 @@
 # BiblicalGenealogy
 
-**An interactive family tree of the Bible, from Adam to the apostles — version 8.21.2.**
+**An interactive family tree of the Bible, from Adam to the apostles — version 8.21.3.**
 
 3,174 people and 1,152 families, with notes, Bible references and dates for every life, reign and major event. Built from the same GEDCOM file that is uploaded to Ancestry (data version 8.21).
 
@@ -13,9 +13,11 @@
 The page has four views, switched with the tabs at the top:
 
 1. **Family view** — one person in the middle with their ancestors above and descendants below (up to 12 generations each way). Click anyone to move to them.
-2. **Whole tree** — every person at once as a draggable web. Colour by sex, by connection to Adam, or by source.
-3. **Timeline** — every dated life drawn as a bar from about 4114 BC to AD 100, with reigns, wars and events marked, and the eras of biblical history shaded behind. Hover over an empty spot to see how many people were alive that year.
+2. **Whole tree** — every person at once. The default layout runs the line of Jesus straight across from Adam to Jesus with everyone else arranged around it by era; a free-web layout is also available.
+3. **Timeline** — every dated life drawn as a bar on a real time scale from about 4114 BC to AD 100. In **Family tree on time** mode each child's bar hangs from its parent's bar at the year of birth, so generations step forward through history and you can see who overlapped whom. Click an empty spot to list everyone alive in that year. Reigns, wars and events are marked, and the eras of biblical history are shaded behind.
 4. **Review list** — lists for checking the tree: people with no parents, unusual dates, alternate names and more.
+
+The **✦ Line of Jesus** button highlights the line from Adam to Jesus (Matthew 1 and Luke 3) in yellow in every view.
 
 **Search** finds anyone by name, alternate name or ID. Selecting a person opens a side panel with their dates, events, other names, where they are found in Scripture, their biography and their sources.
 

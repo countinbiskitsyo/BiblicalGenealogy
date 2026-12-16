@@ -17,6 +17,9 @@ button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--pom);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.jlx{color:var(--hl);font-weight:600;text-shadow:0 0 1px #0006}
+ul.alive{padding-left:18px}
 </style>
 </head>
 <body>
@@ -113,13 +116,14 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 </section>
 <section class="view" id="v-time">
 <div class="ctrl">
+<label>Rows <select id="tmode"><option value="family">Family tree on time</option><option value="packed">Packed</option></select></label>
 <label><input type="checkbox" id="test" checked> Include estimated births</label>
 <label><input type="checkbox" id="tev" checked> Show events</label>
 <button id="tfit">Show all</button>
 <span class="info" id="tinfo"></span>
 </div>
 <canvas id="tc" aria-label="Timeline of lives"></canvas>
-<div class="legend"><span><i style="background:var(--cedar)"></i>Male</span><span><i style="background:var(--fem)"></i>Female</span><span><i style="background:var(--pom)"></i>Event</span><span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus (top rows)</span><span>Faded bar: estimated birth or unknown death · scroll to zoom time · drag to pan</span></div>
+<div class="legend"><span><i style="background:var(--cedar)"></i>Male</span><span><i style="background:var(--fem)"></i>Female</span><span><i style="background:var(--pom)"></i>Event</span><span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus</span><span>Thin lines join parent to child at the birth year · click an empty spot to list who was alive that year · faded bar: estimated · scroll to zoom · drag to pan</span></div>
 </section>
 <section class="view" id="v-review"></section>
 <div class="tip" id="tip"></div>
@@ -191,7 +195,7 @@ const fmtD=s=>{if(!s)return'';s=String(s);const m=s.match(/^FROM (.+) TO (.+)$/)
 const yr=s=>{if(!s)return null;s=String(s).replace(/^FROM /,'').split(' TO ')[0];const m=s.match(/(\d+)( B\.C\.)?$/);return m?(m[2]?-+m[1]:+m[1]):null};
 const yr2=s=>{const m=String(s||'').match(/ TO (.+)$/);return m?yr(m[1]):null};
 const life=p=>{const b=p.b,d=p.d;if(b||d)return (fmtD(b)||'?')+' – '+(fmtD(d)||(p.dead?'?':''));return ''};
-const APPV='8.21.2';
+const APPV='8.21.3';
 const LINE=new Set(),LEDGE=new Set();let HL=true;
 function buildLine(){const J='I324';if(!P[J])return;LINE.add(J);const f0=parentsOf(J)[0];const st=[];if(f0){for(const x of [f0.h,f0.w])if(x){LINE.add(x);LEDGE.add(x+'|'+J);st.push(x)}}
   for(let id of st){for(;;){const f=parentsOf(id)[0];const fa=f&&(f.h||f.w);if(!fa||LINE.has(fa)&&LEDGE.has(fa+'|'+id))break;LEDGE.add(fa+'|'+id);if(LINE.has(fa))break;LINE.add(fa);id=fa}}}
@@ -412,7 +416,7 @@ function locate(id){let n=gidx[id];if(!n){$('#solo').checked=true;buildGraph();n
 let fitted=false;setInterval(()=>{if(view==='graph'&&sim&&!fitted&&sim.alpha()<.3){fitted=true;fitGraph()}},500);
 
 
-const tc=$('#tc'),tx=tc.getContext('2d');let tinit=false,TI=[],lanes=0,x0=d3.scaleLinear().domain([-4250,150]),tT=d3.zoomIdentity,thov=null;const LH=16,TOP=46,PAD=34;
+const tc=$('#tc'),tx=tc.getContext('2d');let TMODE='family',TBY=new Map(),TPIN=null,THY=null,tinit=false,TI=[],lanes=0,x0=d3.scaleLinear().domain([-4250,150]),tT=d3.zoomIdentity,thov=null;const LH=16,TOP=46,PAD=34;
 const ERAS=[[-4114,-2458,'Before the Flood'],[-2458,-2166,'Noah to Abraham'],[-2166,-1876,'Patriarchs'],[-1876,-1446,'Israel in Egypt'],[-1446,-1406,'Wilderness'],[-1406,-1050,'Judges'],[-1050,-931,'United kingdom'],[-931,-586,'Divided kingdom'],[-586,-538,'Exile'],[-538,-4,'Second Temple'],[-4,100,'New Testament']];
 const MARK=[[-4114,'Adam'],[-2458,'Flood'],[-2091,'Abraham called'],[-1446,'Exodus'],[-966,'Temple begun'],[-722,'Fall of Samaria'],[-586,'Fall of Jerusalem'],[-538,'Return'],[-4,'Jesus born'],[30,'Crucifixion'],[70,'Temple destroyed']];
 function tBuild(){
@@ -420,12 +424,29 @@ function tBuild(){
   for(const p of ALL){let b=yr(p.b),d=yr(p.d);const est=/Estimated/.test(p.bn);if(est&&!es)b=null;
     const ev=p.evs.map(e=>[yr(e[1]),yr2(e[1]),e[0]]).filter(e=>e[0]!=null);
     if(b==null&&d==null&&!ev.length)continue;
-    let s0=b??(d!=null?d-60:Math.min(...ev.map(e=>e[0]))-30),e0=d??(b!=null?b+60:Math.max(...ev.map(e=>e[1]??e[0]))+10);
+    const span=y=>y<-2458?500:y<-2100?250:y<-1800?150:y<-1400?110:60;let s0=b??(d!=null?d-span(d):Math.min(...ev.map(e=>e[0]))-30),e0=d??(b!=null?b+span(b):Math.max(...ev.map(e=>e[1]??e[0]))+10);
     if(e0<s0)e0=s0+1;
     TI.push({p,s:s0,e:e0,sOk:b!=null&&!est,eOk:d!=null,est,ev})}
+  TMODE=$('#tmode').value;TBY=new Map(TI.map(t=>[t.p.id,t]));
+  if(TMODE==='family'){
+    const order=[],seen=new Set(),by=TBY;
+    const kidsOf=id=>{const o=[];for(const f of P[id].fams.map(x=>F[x]).filter(Boolean))for(const c of f.c)if(!o.includes(c))o.push(c);return o.sort((a,b)=>(LINE.has(b)-LINE.has(a))||((yr(P[a].b)??9e9)-(yr(P[b].b)??9e9)))};
+    const spOf=id=>P[id].fams.map(x=>F[x]).filter(Boolean).map(f=>f.h===id?f.w:f.h).filter(x=>x&&!parentsOf(x).length);
+    const roots=ALL.filter(p=>!parentsOf(p.id).length).map(p=>p.id).sort((a,b)=>(a==='I1'?-1:b==='I1'?1:0)||((yr(P[a].b)??9e9)-(yr(P[b].b)??9e9)));
+    for(const r of roots){const st=[r];while(st.length){const id=st.pop();if(seen.has(id))continue;seen.add(id);if(by.has(id))order.push(by.get(id));
+      for(const sp_ of spOf(id))if(!seen.has(sp_)){seen.add(sp_);if(by.has(sp_)){const t=by.get(sp_);t.spOf=id;order.push(t)}}
+      const ks=kidsOf(id);for(let i=ks.length-1;i>=0;i--)if(!seen.has(ks[i]))st.push(ks[i])}}
+    const rowOf=new Map(),ends=[];
+    for(const t of order){let r0=0;const pr=parentsOf(t.p.id).flatMap(f=>[f.h,f.w]).filter(x=>x&&rowOf.has(x)).map(x=>rowOf.get(x));
+      if(t.spOf&&rowOf.has(t.spOf))r0=rowOf.get(t.spOf)+1;else if(pr.length)r0=Math.min(...pr)+1;
+      let l=-1;for(let r=r0;r<Math.min(ends.length,r0+300);r++)if(ends[r]==null||ends[r]+10<t.s){l=r;break}
+      if(l<0){l=Math.max(ends.length,r0)}while(ends.length<=l)ends.push(null);ends[l]=t.e;t.l=l;rowOf.set(t.p.id,l);t.jl=HL&&LINE.has(t.p.id)}
+    for(const t of TI)if(t.l==null){t.l=ends.length;ends.push(t.e)}
+    lanes=ends.length;
+  }else{
   TI.sort((a,b)=>(HL&&LINE.has(b.p.id))-(HL&&LINE.has(a.p.id))||a.s-b.s);const ends=[];let jEnd=0;
   for(const t of TI){const jl=HL&&LINE.has(t.p.id);if(!jl&&jEnd===0&&HL){jEnd=ends.length;for(let i=0;i<ends.length;i++)ends[i]=1e9;ends.push(1e9)}let l=ends.findIndex(e=>e+12<t.s);if(l<0){l=ends.length;ends.push(0)}ends[l]=t.e;t.l=l;t.jl=jl}
-  lanes=ends.length;$('#tinfo').textContent=`${TI.length.toLocaleString()} people with dates`;
+  lanes=ends.length;}$('#tinfo').textContent=`${TI.length.toLocaleString()} people with dates`;
 }
 function tSize(){const r=tc.getBoundingClientRect(),dp=devicePixelRatio||1;tc.width=r.width*dp;tc.height=r.height*dp;tx.setTransform(dp,0,0,dp,0,0);x0.range([20,r.width-20])}
 const xs=()=>tT.rescaleX(x0);
@@ -439,6 +460,12 @@ function tDraw(){
   tx.save();tx.beginPath();tx.rect(0,TOP,w,h-TOP);tx.clip();
   let lastX=[-1e9,-1e9];for(const [y,n] of MARK){const x=X(y);if(x<0||x>w)continue;const tw=tx.measureText(n).width;const row=x>lastX[0]?0:x>lastX[1]?1:-1;tx.strokeStyle=css('--pom');tx.globalAlpha=.5;tx.setLineDash([4,4]);tx.beginPath();tx.moveTo(x,TOP);tx.lineTo(x,h);tx.stroke();tx.setLineDash([]);tx.globalAlpha=1;tx.fillStyle=css('--pom');if(row>=0){tx.fillText(n,x+3,TOP+12+row*13);lastX[row]=x+tw+8}}
   const sh=$('#tev').checked;
+  if(TMODE==='family'){tx.lineWidth=1;const jl_=[];
+    for(const t of TI){const xc=X(t.s);if(xc<-50||xc>w+50)continue;const yc=TOP+PAD+t.l*LH+oy;
+      for(const f of parentsOf(t.p.id))for(const pa of [f.h,f.w]){const pt=pa&&TBY.get(pa);if(!pt)continue;const yp=TOP+PAD+pt.l*LH+oy+(LH-5)/2;
+        if(Math.max(yp,yc)<TOP||Math.min(yp,yc)>h)continue;const isJ=HL&&LEDGE.has(pa+'|'+t.p.id);
+        if(isJ){jl_.push([xc,yp,yc]);continue}tx.strokeStyle=css('--mut');tx.globalAlpha=.45;tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke()}}
+    tx.globalAlpha=1;tx.strokeStyle=css('--hl');tx.lineWidth=2.5;tx.shadowColor=css('--hl');tx.shadowBlur=6;for(const [xc,yp,yc] of jl_){tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke()}tx.shadowBlur=0;tx.lineWidth=1}
   for(const t of TI){const y=TOP+PAD+t.l*LH+oy;if(y<TOP-LH||y>h)continue;const xa=X(t.s),xb=X(t.e);if(xb<0||xa>w)continue;
     const c=t.p.sex==='F'?css('--fem'):t.p.sex==='M'?css('--cedar'):css('--mut');tx.fillStyle=c;
     tx.globalAlpha=t.sOk&&t.eOk?.9:.38;tx.fillRect(xa,y,Math.max(2,xb-xa),LH-5);
@@ -447,19 +474,25 @@ function tDraw(){
     tx.globalAlpha=1;
     if(sh)for(const [a,b] of t.ev){const ea=X(a);tx.fillStyle=css('--pom');if(b!=null){tx.globalAlpha=.6;tx.fillRect(ea,y+LH-7,Math.max(2,X(b)-ea),3);tx.globalAlpha=1}else{tx.beginPath();tx.arc(ea,y+(LH-5)/2,3,0,7);tx.fill()}}
     const lw=xb-xa;if(lw>36||tT.k>3){tx.fillStyle=lw>36&&t.sOk?'#fff':css('--ink');const tw=tx.measureText(t.p.n).width;tx.fillText(t.p.n,lw>tw+8?xa+4:xb+4,y+LH-7)}}
+  for(const [yv,pin] of [[THY,0],[TPIN,1]]){if(yv==null)continue;const x=X(yv);if(x<0||x>w)continue;tx.strokeStyle=pin?css('--hl'):css('--ink');tx.globalAlpha=pin?.9:.5;tx.lineWidth=pin?2:1;tx.beginPath();tx.moveTo(x,TOP);tx.lineTo(x,h);tx.stroke();tx.globalAlpha=1;tx.lineWidth=1;
+    if(pin){const lab=fy(yv);tx.font='600 13px Inter,sans-serif';const tw=tx.measureText(lab).width;tx.fillStyle=css('--hl');tx.fillRect(x-tw/2-6,TOP+2,tw+12,20);tx.fillStyle='#14302a';tx.fillText(lab,x-tw/2,TOP+16);tx.font='12px Inter,sans-serif'}}
   tx.restore();
 }
 function tAt(e){const [mx,my]=d3.pointer(e,tc),X=xs();const l=Math.floor((my-TOP-PAD-tT.y)/LH);const yv=X.invert(mx);return TI.find(t=>t.l===l&&yv>=t.s-(4/tT.k)&&yv<=t.e+(4/tT.k))}
-const tz=d3.zoom().scaleExtent([1,400]).on('zoom',e=>{tT=e.transform;tDraw()});
+const tz=d3.zoom().scaleExtent([1,400]).on('zoom',e=>{const t=e.transform;if(e.sourceEvent?.type==='wheel'&&Math.abs(t.y-tT.y)>.5){d3.select(tc).call(tz.transform,d3.zoomIdentity.translate(t.x,tT.y).scale(t.k));return}tT=t;tDraw()});
 d3.select(tc).call(tz).on('dblclick.zoom',null);
 tz.constrain((t,ext)=>{const maxY=0,minY=-(lanes*LH+TOP+40-tc.clientHeight);return d3.zoomIdentity.translate(Math.min(tc.clientWidth*.5,Math.max(t.x,tc.clientWidth*.5-tc.clientWidth*t.k)),Math.max(Math.min(t.y,maxY),Math.min(0,minY))).scale(t.k)});
-tc.addEventListener('mousemove',e=>{const t=tAt(e);thov=t;const r=$('.stage').getBoundingClientRect();if(t){tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.textContent=`${t.p.n}${t.p.t?' · '+t.p.t:''} · ${life(t.p)||'dates from events'}`}else{const yv=Math.round(xs().invert(d3.pointer(e,tc)[0]));tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.textContent=fy(yv)+' · '+TI.filter(t=>t.s<=yv&&t.e>=yv&&t.eOk&&t.sOk).length+' with known dates alive'}tDraw()});
-tc.addEventListener('mouseleave',()=>{tip.style.display='none';thov=null;tDraw()});
-tc.addEventListener('click',e=>{const t=tAt(e);if(t)select(t.p.id),tDraw()});
+tc.addEventListener('mousemove',e=>{THY=Math.round(xs().invert(d3.pointer(e,tc)[0]));const t=tAt(e);thov=t;const r=$('.stage').getBoundingClientRect();if(t){tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.textContent=`${t.p.n}${t.p.t?' · '+t.p.t:''} · ${life(t.p)||'dates from events'}`}else{const yv=Math.round(xs().invert(d3.pointer(e,tc)[0]));tip.style.display='block';tip.style.left=(e.clientX-r.left+14)+'px';tip.style.top=(e.clientY-r.top+10)+'px';tip.textContent=fy(yv)+' · '+TI.filter(t=>t.s<=yv&&t.e>=yv&&t.eOk&&t.sOk).length+' with known dates alive'}tDraw()});
+tc.addEventListener('mouseleave',()=>{tip.style.display='none';thov=null;THY=null;tDraw()});
+tc.addEventListener('click',e=>{const t=tAt(e);if(t){select(t.p.id);tDraw();return}TPIN=Math.round(xs().invert(d3.pointer(e,tc)[0]));aliveList(TPIN);tDraw()});
+function aliveList(yv){const al=TI.filter(t=>t.s<=yv&&t.e>=yv).sort((a,b)=>(b.jl-a.jl)||a.s-b.s);const firm=al.filter(t=>t.sOk&&t.eOk).length;
+  $('#side').innerHTML=`<h2>Alive about ${esc(fy(yv))}</h2><p class="cite">${al.length} people on the timeline span this year; ${firm} of them have both birth and death dates. For the rest, at least one end is estimated: with no known death date, a bar runs a typical lifespan for its era (500 years before the Flood, shortening to 60 after the Exodus).</p><p><button id="apclr">Clear year line</button></p><ul class="alive">${al.map(t=>`<li><a href="#p-${t.p.id}" data-id="${t.p.id}"${t.jl?' class="jlx"':''}>${esc(t.p.n)}</a> <span class="cite">${esc(life(t.p))}${t.sOk&&t.eOk?'':' · estimated'}</span></li>`).join('')}</ul>`;
+  $('#apclr').onclick=()=>{TPIN=null;tDraw();$('#side').innerHTML='<p class="empty">Click a bar to see a person, or click an empty spot to list everyone alive that year.</p>'};
+  $('#side').querySelectorAll('a[data-id]').forEach(a=>a.onclick=ev=>{ev.preventDefault();select(a.dataset.id);tLocate(a.dataset.id)})}
 tc.addEventListener('dblclick',e=>{const t=tAt(e);if(t)setFocus(t.p.id)});
 tc.addEventListener('wheel',e=>{if(e.shiftKey){}},{passive:true});
 function initTime(){tSize();if(!tinit){tinit=true;tBuild()}tDraw()}
-$('#test').onchange=()=>{tBuild();tDraw()};$('#tev').onchange=tDraw;
+$('#test').onchange=()=>{tBuild();tDraw()};$('#tmode').onchange=()=>{tBuild();d3.select(tc).call(tz.transform,d3.zoomIdentity);tDraw()};$('#tev').onchange=tDraw;
 $('#tfit').onclick=()=>d3.select(tc).transition().call(tz.transform,d3.zoomIdentity);
 function tLocate(id){if(!tinit)initTime();const t=TI.find(t=>t.p.id===id);if(!t){$('#tinfo').textContent=P[id].n+' has no dates';return}
   const w=tc.clientWidth,h=tc.clientHeight,k=Math.max(4,Math.min(60,(w*.4)/((t.e-t.s)*(x0(1)-x0(0))||1)));const cx=x0((t.s+t.e)/2);
