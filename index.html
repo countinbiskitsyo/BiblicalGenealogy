@@ -81,12 +81,12 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 .card{cursor:pointer}
 .lnk{fill:none;stroke:var(--mut);stroke-opacity:.55;stroke-width:1.4}
 .lnk.alt{stroke-dasharray:5 4;stroke:var(--pom)}
-.hl .lnk.jl{stroke:var(--hl);stroke-opacity:1;stroke-width:5;stroke-dasharray:none;filter:drop-shadow(0 0 4px var(--hl))}
-.hl .card.jl rect:first-child{stroke:var(--hl);stroke-width:4;filter:drop-shadow(0 0 6px var(--hl))}
+.hl .lnk.jl{stroke:var(--hl);stroke-opacity:.85;stroke-width:3.5;stroke-dasharray:none;filter:drop-shadow(0 0 4px var(--hl))}
+.hl .card.jl rect:first-child{stroke:var(--hl);stroke-width:3;filter:drop-shadow(0 0 6px var(--hl))}
 .hl .card.jl .bar{fill:var(--hl)}
 .hl .card.jl.sel rect:first-child{stroke:var(--pom)}
-@keyframes pm{0%,100%{filter:drop-shadow(0 0 2px var(--hl))}50%{filter:drop-shadow(0 0 12px var(--hl))}}
-@keyframes pj{0%,22%,46%,100%{filter:drop-shadow(0 0 2px var(--hl))}8%{filter:drop-shadow(0 0 13px var(--hl))}32%{filter:drop-shadow(0 0 10px var(--hl))}}
+@keyframes pm{0%,100%{filter:drop-shadow(0 0 1px var(--hl))}50%{filter:drop-shadow(0 0 6px var(--hl))}}
+@keyframes pj{0%,22%,46%,100%{filter:drop-shadow(0 0 1px var(--hl))}8%{filter:drop-shadow(0 0 7px var(--hl))}32%{filter:drop-shadow(0 0 5px var(--hl))}}
 .hl .lnk.jl,.hl .card.jl rect:first-child{animation:pm 2.8s ease-in-out infinite}
 .hl .lnk.jl.jf,.hl .card.jl.jf rect:first-child{animation:pj 1.4s linear infinite}
 .legend .jlk{display:none}.hlon .legend .jlk{display:inline}
@@ -202,7 +202,7 @@ const fmtD=s=>{if(!s)return'';s=String(s);const m=s.match(/^FROM (.+) TO (.+)$/)
 const yr=s=>{if(!s)return null;s=String(s).replace(/^FROM /,'').split(' TO ')[0];const m=s.match(/(\d+)( B\.C\.)?$/);return m?(m[2]?-+m[1]:+m[1]):null};
 const yr2=s=>{const m=String(s||'').match(/ TO (.+)$/);return m?yr(m[1]):null};
 const life=p=>{const b=p.b,d=p.d;if(b||d)return (fmtD(b)||'?')+' – '+(fmtD(d)||(p.dead?'?':''));return ''};
-const APPV='8.27';
+const APPV='8.28';
 const LINE=new Set(),LEDGE=new Set();let HL=true;
 function buildLine(){const J='I324';if(!P[J])return;LINE.add(J);const f0=parentsOf(J)[0];const st=[];if(f0){for(const x of [f0.h,f0.w])if(x){LINE.add(x);LEDGE.add(x+'|'+J);st.push(x)}}
   for(let id of st){for(;;){const f=parentsOf(id)[0];const fa=f&&(f.h||f.w);if(!fa||LINE.has(fa)&&LEDGE.has(fa+'|'+id))break;LEDGE.add(fa+'|'+id);if(LINE.has(fa))break;LINE.add(fa);id=fa}}}
@@ -401,10 +401,10 @@ function drawGraph(){
   const w=cv.clientWidth,h=cv.clientHeight;ctx.save();ctx.clearRect(0,0,w,h);ctx.translate(gT.x,gT.y);ctx.scale(gT.k,gT.k);
   ctx.lineWidth=.6/gT.k;ctx.strokeStyle=css('--mut');ctx.globalAlpha=.35;ctx.beginPath();
   for(const l of glinks){ctx.moveTo(l.source.x,l.source.y);ctx.lineTo(l.target.x,l.target.y)}ctx.stroke();ctx.globalAlpha=1;
-  if(HL){ctx.strokeStyle=css('--hl');ctx.lineWidth=3/gT.k;ctx.shadowColor=css('--hl');const jfl=l=>JOS.has(l.source.id)||JOS.has(l.target.id);
-    for(const j of [0,1]){ctx.shadowBlur=3+14*pulse(j);ctx.beginPath();for(const l of glinks)if(l.jl&&!!jfl(l)===!!j){ctx.moveTo(l.source.x,l.source.y);ctx.lineTo(l.target.x,l.target.y)}ctx.stroke()}ctx.shadowBlur=0}
+  if(HL){ctx.strokeStyle=css('--hl');ctx.lineWidth=2.2/gT.k;ctx.shadowColor=css('--hl');const jfl=l=>JOS.has(l.source.id)||JOS.has(l.target.id);
+    for(const j of [0,1]){ctx.shadowBlur=1+7*pulse(j);ctx.beginPath();for(const l of glinks)if(l.jl&&!!jfl(l)===!!j){ctx.moveTo(l.source.x,l.source.y);ctx.lineTo(l.target.x,l.target.y)}ctx.stroke()}ctx.shadowBlur=0}
   for(const n of gnodes){if(n.fam)continue;ctx.fillStyle=colOf(n);ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,7);ctx.fill()}
-  if(HL){ctx.fillStyle=css('--hl');ctx.shadowColor=css('--hl');const pz=[pulse(0),pulse(1)];for(const n of gnodes){if(n.fam||!LINE.has(n.id))continue;const q=pz[JOS.has(n.id)?1:0];ctx.shadowBlur=4+14*q;ctx.beginPath();ctx.arc(n.x,n.y,n.r+1.2+1.2*q,0,7);ctx.fill()}ctx.shadowBlur=0}
+  if(HL){ctx.fillStyle=css('--hl');ctx.shadowColor=css('--hl');const pz=[pulse(0),pulse(1)];for(const n of gnodes){if(n.fam||!LINE.has(n.id))continue;const q=pz[JOS.has(n.id)?1:0];ctx.shadowBlur=2+7*q;ctx.beginPath();ctx.arc(n.x,n.y,n.r+1.2+1.2*q,0,7);ctx.fill()}ctx.shadowBlur=0}
   for(const id of [sel,focus,hover?.id]){const n=gidx[id];if(!n||n.fam)continue;ctx.strokeStyle=css('--pom');ctx.lineWidth=2.5/gT.k;ctx.beginPath();ctx.arc(n.x,n.y,n.r+4/gT.k,0,7);ctx.stroke()}
   if(HL&&gT.k>.25&&gT.k<=1.4){ctx.fillStyle=css('--hl');ctx.font=`600 ${12/gT.k}px Inter,sans-serif`;ctx.textAlign='center';for(const id of LINE){const n=gidx[id];if(n&&n.x!=null){ctx.save();ctx.translate(n.x,n.y+(n.y>0?16:-10)/gT.k);if(gT.k<.6)ctx.rotate(-Math.PI/4);ctx.fillText(n.p.n,0,0);ctx.restore()}}ctx.textAlign='start'}
   if(gT.k>1.4){ctx.fillStyle=css('--ink');ctx.font=`${11/gT.k}px Inter,sans-serif`;const x0=-gT.x/gT.k,y0=-gT.y/gT.k,x1=x0+w/gT.k,y1=y0+h/gT.k;let c=0;
@@ -442,27 +442,24 @@ function tBuild(){
     TI.push({p,s:s0,e:e0,sOk:b!=null&&!est,eOk:d!=null,est,ev})}
   TMODE=$('#tmode').value;TBY=new Map(TI.map(t=>[t.p.id,t]));
   if(TMODE==='family'){
-    const order=[],seen=new Set(),by=TBY;
-    const kidsOf=id=>{const o=[];for(const f of P[id].fams.map(x=>F[x]).filter(Boolean))for(const c of f.c)if(!o.includes(c))o.push(c);return o.sort((a,b)=>(LINE.has(b)-LINE.has(a))||((yr(P[a].b)??9e9)-(yr(P[b].b)??9e9)))};
-    const spOf=id=>P[id].fams.map(x=>F[x]).filter(Boolean).map(f=>f.h===id?f.w:f.h).filter(x=>x&&!parentsOf(x).length);
-    const roots=ALL.filter(p=>!parentsOf(p.id).length).map(p=>p.id).sort((a,b)=>(a==='I1'?-1:b==='I1'?1:0)||((yr(P[a].b)??9e9)-(yr(P[b].b)??9e9)));
-    for(const r of roots){const st=[r];while(st.length){const id=st.pop();if(seen.has(id))continue;seen.add(id);if(by.has(id))order.push(by.get(id));
-      for(const sp_ of spOf(id))if(!seen.has(sp_)){seen.add(sp_);if(by.has(sp_)){const t=by.get(sp_);t.spOf=id;order.push(t)}}
-      const ks=kidsOf(id);for(let i=ks.length-1;i>=0;i--)if(!seen.has(ks[i]))st.push(ks[i])}}
-    const spine=[],rows={'-1':[],'1':[]},cnt={'-1':0,'1':0},side=new Map(),out=new Map();
-    for(const t of TI.filter(t=>LINE.has(t.p.id)).sort((a,b)=>a.s-b.s)){let l=spine.findIndex(e=>e+10<t.s);if(l<0){l=spine.length;spine.push(0)}spine[l]=t.e;t.sr=l;side.set(t.p.id,0)}
-    const bal=()=>cnt['-1']<=cnt['1']?-1:1;
-    for(const t of order){const id=t.p.id;t.jl=HL&&LINE.has(id);if(LINE.has(id))continue;
-      const pars=parentsOf(id).flatMap(f=>[f.h,f.w]).filter(x=>x&&side.has(x));
-      const anc=(t.spOf&&side.has(t.spOf))?t.spOf:(pars.find(x=>side.get(x)!==0)||pars[0]);
-      let sd,r0=0;
-      if(anc==null||side.get(anc)===0){sd=bal();r0=anc==null?0:0}else{sd=side.get(anc);r0=out.get(anc)+(anc===t.spOf?0:1)}
-      const A=rows[sd];let l=-1;for(let r=r0;r<Math.min(A.length,r0+300);r++)if(A[r]==null||A[r]+10<t.s){l=r;break}
-      if(l<0)l=Math.max(A.length,r0);while(A.length<=l)A.push(null);A[l]=t.e;side.set(id,sd);out.set(id,l);t.side=sd;t.or=l;cnt[sd]++}
-    for(const t of TI)if(!side.has(t.p.id)){const A=rows['1'];t.side=1;t.or=A.length;A.push(t.e);side.set(t.p.id,1)}
-    const NN=rows['-1'].length,SS=spine.length;SPINE0=NN;SPINEN=SS;
-    for(const t of TI){const sd=side.get(t.p.id);t.l=sd===0?NN+t.sr:sd<0?NN-1-t.or:NN+SS+t.or}
-    lanes=NN+SS+rows['1'].length;
+    const G=8,R=new Map(),row=new Map();
+    const free=(r,a,b)=>{const L=R.get(r);if(!L)return true;for(const [x,y] of L)if(a<y+G&&x<b+G)return false;return true};
+    const place=(t,r0,lo)=>{for(let k=0;;k++){for(const r of k?[r0+k,r0-k]:[r0]){if(lo!=null&&r<lo)continue;if(free(r,t.s,t.e)){let L=R.get(r);if(!L)R.set(r,L=[]);L.push([t.s,t.e]);row.set(t.p.id,r);return}}}};
+    const anc=id=>{for(const f of parentsOf(id))for(const x of [f.h,f.w])if(x&&row.has(x))return row.get(x);
+      for(const f of P[id].fams.map(x=>F[x]).filter(Boolean)){const x=f.h===id?f.w:f.h;if(x&&row.has(x))return row.get(x)}return null};
+    const C=new Map();{const nb=id=>{const o=[];for(const fx of [...P[id].famc,...P[id].fams]){const f=F[fx];if(f)for(const x of [f.h,f.w,...f.c])if(x&&x!==id&&P[x])o.push(x)}return o};
+      let cid=0;for(const s0 of ['I1',...Object.keys(P)]){if(C.has(s0)||!P[s0])continue;const st=[s0];C.set(s0,cid);while(st.length){const x=st.pop();for(const y of nb(x))if(!C.has(y)){C.set(y,cid);st.push(y)}}cid++}}
+    const run=(L,lo)=>{L.sort((a,b)=>a.s-b.s);let pend=[];
+      for(const t of L){if(lo==null&&LINE.has(t.p.id))place(t,0,null);else pend.push(t)}
+      while(pend.length){const nx=[];for(const t of pend){const r=anc(t.p.id);if(r==null){nx.push(t);continue}place(t,r,lo)}
+        const prog=nx.length<pend.length;pend=nx;if(pend.length&&!prog){const t=pend.shift();place(t,lo??0,lo)}}};
+    run(TI.filter(t=>C.get(t.p.id)===0),null);
+    let mn=Infinity,mx=-Infinity;for(const r of row.values()){mn=Math.min(mn,r);mx=Math.max(mx,r)}
+    const grp=new Map();for(const t of TI)if(C.get(t.p.id)!==0){const c=C.get(t.p.id);if(!grp.has(c))grp.set(c,[]);grp.get(c).push(t)}
+    for(const g of [...grp.values()].sort((a,b)=>Math.min(...a.map(t=>t.s))-Math.min(...b.map(t=>t.s))))run(g,mx+3);
+    mn=Infinity;mx=-Infinity;for(const r of row.values()){mn=Math.min(mn,r);mx=Math.max(mx,r)}
+    let l0=Infinity,l1=-Infinity;for(const t of TI){t.l=row.get(t.p.id)-mn;t.jl=HL&&LINE.has(t.p.id);if(LINE.has(t.p.id)){l0=Math.min(l0,t.l);l1=Math.max(l1,t.l)}}
+    SPINE0=l0===Infinity?0:l0;SPINEN=l0===Infinity?0:l1-l0+1;lanes=mx-mn+1;
   }else{
   TI.sort((a,b)=>(HL&&LINE.has(b.p.id))-(HL&&LINE.has(a.p.id))||a.s-b.s);const ends=[];let jEnd=0;
   for(const t of TI){const jl=HL&&LINE.has(t.p.id);if(!jl&&jEnd===0&&HL){jEnd=ends.length;for(let i=0;i<ends.length;i++)ends[i]=1e9;ends.push(1e9)}let l=ends.findIndex(e=>e+12<t.s);if(l<0){l=ends.length;ends.push(0)}ends[l]=t.e;t.l=l;t.jl=jl}
@@ -492,7 +489,7 @@ function tDraw(){
   let lastX=[-1e9,-1e9];for(const [y,n] of MARK){const x=X(y);if(x<0||x>w)continue;const tw=tx.measureText(n).width;const row=x>lastX[0]?0:x>lastX[1]?1:-1;tx.strokeStyle=css('--pom');tx.globalAlpha=.5;tx.setLineDash([4,4]);tx.beginPath();tx.moveTo(x,TOP);tx.lineTo(x,h);tx.stroke();tx.setLineDash([]);tx.globalAlpha=1;tx.fillStyle=css('--pom');if(row>=0){tx.fillText(n,x+4,TOP+15+row*15);lastX[row]=x+tw+10}}
   tx.font='12px Inter,sans-serif';
   const sh=$('#tev').checked;
-  if(TMODE==='family'&&SPINEN){const y0=TOP+PAD+SPINE0*LH+oy-3,y1=TOP+PAD+(SPINE0+SPINEN)*LH+oy-3;tx.fillStyle=HL?css('--hl'):css('--ink');tx.globalAlpha=HL?.07:.04;tx.fillRect(0,y0,w,y1-y0);tx.globalAlpha=HL?.5:.25;tx.fillRect(0,y0,w,1.5);tx.fillRect(0,y1,w,1.5);tx.globalAlpha=1}
+  if(TMODE==='family'&&SPINEN){const y0=TOP+PAD+SPINE0*LH+oy-3,y1=TOP+PAD+(SPINE0+SPINEN)*LH+oy-3;tx.fillStyle=HL?css('--hl'):css('--ink');tx.globalAlpha=HL?.05:.03;tx.fillRect(0,y0,w,y1-y0);tx.globalAlpha=HL?.22:.12;tx.fillRect(0,y0,w,1.5);tx.fillRect(0,y1,w,1.5);tx.globalAlpha=1}
   if(TMODE==='family'&&$('#tpl').checked){tx.lineWidth=1;const jl_=[],hi_=[];const foc=thov?.p.id||sel;
     for(const t of TI){const xc=X(t.s);if(xc<-50||xc>w+50)continue;const yc=TOP+PAD+t.l*LH+oy;
       for(const f of parentsOf(t.p.id))for(const pa of [f.h,f.w]){const pt=pa&&TBY.get(pa);if(!pt)continue;const yp=TOP+PAD+pt.l*LH+oy+(LH-5)/2;
@@ -500,12 +497,12 @@ function tDraw(){
         if(foc&&(foc===pa||foc===t.p.id)){hi_.push([xc,yp,yc]);continue}
         if(isJ){jl_.push([xc,yp,yc,JOS.has(pa)||JOS.has(t.p.id)]);continue}tx.strokeStyle=css('--ink');tx.globalAlpha=dk?.38:.32;tx.lineWidth=1.2;tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke();tx.beginPath();tx.arc(xc,yp,2,0,7);tx.fillStyle=css('--ink');tx.fill()}}
     tx.globalAlpha=1;tx.strokeStyle=css('--pom');tx.fillStyle=css('--pom');tx.lineWidth=3;for(const [xc,yp,yc] of hi_){tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke();tx.beginPath();tx.arc(xc,yp,3.5,0,7);tx.fill()}tx.lineWidth=1;
-    tx.globalAlpha=1;tx.strokeStyle=css('--hl');tx.lineWidth=2.5;tx.shadowColor=css('--hl');const pz_=[pulse(0),pulse(1)];for(const [xc,yp,yc,f_] of jl_){tx.shadowBlur=2+12*pz_[f_?1:0];tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke()}tx.shadowBlur=0;tx.lineWidth=1}
+    tx.globalAlpha=.85;tx.strokeStyle=css('--hl');tx.lineWidth=1.8;tx.shadowColor=css('--hl');const pz_=[pulse(0),pulse(1)];for(const [xc,yp,yc,f_] of jl_){tx.shadowBlur=1+6*pz_[f_?1:0];tx.beginPath();tx.moveTo(xc,yp);tx.lineTo(xc,yc+(LH-5)/2);tx.stroke()}tx.shadowBlur=0;tx.lineWidth=1}
   for(const t of TI){const y=TOP+PAD+t.l*LH+oy;if(y<TOP-LH||y>h)continue;const xa=X(t.s),xb=X(t.e);if(xb<0||xa>w)continue;
     const c=t.p.sex==='F'?css('--fem'):t.p.sex==='M'?css('--cedar'):css('--mut');tx.fillStyle=c;
     const bw=Math.max(2,xb-xa);
     if(t.eOk){tx.globalAlpha=t.sOk?.9:.38;tx.fillRect(xa,y,bw,LH-5)}else{const gr=tx.createLinearGradient(xa,0,xa+bw,0);gr.addColorStop(0,c);gr.addColorStop(.45,c);gr.addColorStop(1,'rgba(0,0,0,0)');tx.fillStyle=gr;tx.globalAlpha=t.sOk?.85:.45;tx.fillRect(xa,y,bw,LH-5);tx.fillStyle=c}
-    if(t.jl){tx.globalAlpha=1;tx.strokeStyle=css('--hl');tx.lineWidth=2.5;tx.shadowColor=css('--hl');tx.shadowBlur=2+12*pulse(JOS.has(t.p.id)?1:0);tx.strokeRect(xa,y,Math.max(2,xb-xa),LH-5);tx.shadowBlur=0}
+    if(t.jl){tx.globalAlpha=.9;tx.strokeStyle=css('--hl');tx.lineWidth=1.8;tx.shadowColor=css('--hl');tx.shadowBlur=1+6*pulse(JOS.has(t.p.id)?1:0);tx.strokeRect(xa,y,Math.max(2,xb-xa),LH-5);tx.shadowBlur=0}
     if(t.jl&&!t.eOk){}
     if(t.p.id===sel||t.p.id===thov?.p.id){tx.globalAlpha=1;tx.strokeStyle=css('--pom');tx.lineWidth=2;tx.strokeRect(xa-1,y-1,Math.max(2,xb-xa)+2,LH-3)}
     tx.globalAlpha=1;
