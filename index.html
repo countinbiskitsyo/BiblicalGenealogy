@@ -105,6 +105,7 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 <div class="ctrl">
 <label title="How many generations of parents, grandparents and so on to show above the person">Generations up <select id="anc"></select></label>
 <label title="How many generations of children, grandchildren and so on to show below the person">Generations down <select id="desc"></select></label>
+<label title="Also show the other children of every ancestor (brothers and sisters, such as Cain and Abel), and this many generations of their families">Side branches <select id="fsd"></select></label>
 <label title="Place each person at the height of their birth year, so people born at the same time line up across the chart"><input type="checkbox" id="fyr" checked> Line up by year</label>
 <button id="fit" title="Fit chart to screen">Fit</button>
 <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
@@ -206,7 +207,7 @@ const fmtD=s=>{if(!s)return'';s=String(s);const m=s.match(/^FROM (.+) TO (.+)$/)
 const yr=s=>{if(!s)return null;s=String(s).replace(/^FROM /,'').split(' TO ')[0];const m=s.match(/(\d+)( B\.C\.)?$/);return m?(m[2]?-+m[1]:+m[1]):null};
 const yr2=s=>{const m=String(s||'').match(/ TO (.+)$/);return m?yr(m[1]):null};
 const life=p=>{const b=p.b,d=p.d;if(b||d)return (fmtD(b)||'?')+' – '+(fmtD(d)||(p.dead?'?':''));return ''};
-const APPV='8.31';
+const APPV='8.32';
 const LINE=new Set(),LEDGE=new Set();let HL=true;
 function buildLine(){const J='I324';if(!P[J])return;LINE.add(J);const f0=parentsOf(J)[0];const st=[];if(f0){for(const x of [f0.h,f0.w])if(x){LINE.add(x);LEDGE.add(x+'|'+J);st.push(x)}}
   for(let id of st){for(;;){const f=parentsOf(id)[0];const fa=f&&(f.h||f.w);if(!fa||LINE.has(fa)&&LEDGE.has(fa+'|'+id))break;LEDGE.add(fa+'|'+id);if(LINE.has(fa))break;LINE.add(fa);id=fa}}}
@@ -223,8 +224,9 @@ const short=s=>s.length>26?s.slice(0,25)+'…':s;
 const anc=$('#anc'),desc=$('#desc');
 for(const i of [0,1,2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50,60,80,'All']){const v=i==='All'?999:i;anc.add(new Option(i,v));desc.add(new Option(i,v))}
 anc.value=3;desc.value=2;
-try{const s=JSON.parse(localStorage.getItem('bge')||'{}');if(s.a!=null)anc.value=s.a;if(s.d!=null)desc.value=s.d;if(s.y===false)$('#fyr').checked=false}catch(e){}if(anc.selectedIndex<0)anc.value=12;if(desc.selectedIndex<0)desc.value=12;
-const saveSet=()=>{try{localStorage.setItem('bge',JSON.stringify({a:anc.value,d:desc.value,y:$('#fyr').checked}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem('bge')||'{}');if(s.a!=null)anc.value=s.a;if(s.d!=null)desc.value=s.d;if(s.y===false)$('#fyr').checked=false;if(s.sd!=null)fsd.value=s.sd}catch(e){}if(anc.selectedIndex<0)anc.value=12;if(desc.selectedIndex<0)desc.value=12;
+const fsd=$('#fsd');for(const i of [0,1,2,3,5,10,'All'])fsd.add(new Option(i,i==='All'?999:i));fsd.value=1;
+const saveSet=()=>{try{localStorage.setItem('bge',JSON.stringify({a:anc.value,d:desc.value,y:$('#fyr').checked,sd:fsd.value}))}catch(e){}};
 
 const svg=d3.select('#fam'),yax=svg.append('g').attr('class','yax'),g=svg.append('g');let BYY=false,FXY=[0,0],YPX=6,curT=d3.zoomIdentity;
 try{HL=localStorage.getItem('bgehl')!=='0'}catch(e){}
@@ -249,16 +251,53 @@ function buildAnc(id,depth,max,seen){
   if(depth<max){parentsOf(id).forEach((f,i)=>{for(const pid of [f.h,f.w].filter(Boolean).sort((a,b)=>rk(a)-rk(b)))if(seen.n<8000){seen.n++;const ch=buildAnc(pid,depth+1,max,seen);ch.alt=i>0;node.children.push(ch)}})}
   return node;
 }
+function yearGraph(){
+  const UP=+anc.value,DN=+desc.value,SD=+fsd.value,MAX=8000,inc=new Map(),A=new Set([focus]);let capped=false;
+  const add=id=>{if(inc.has(id))return false;if(inc.size>=MAX){capped=true;return false}inc.set(id,{data:{id},depth:0});return true};
+  add(focus);
+  let fr=[focus];for(let l=0;l<UP&&fr.length;l++){const nx=[];for(const id of fr)for(const f of parentsOf(id))for(const x of [f.h,f.w])if(x&&!A.has(x)){A.add(x);add(x);nx.push(x)}fr=nx}
+  const down=(st,n)=>{let fr=[st];for(let l=0;l<n&&fr.length;l++){const nx=[];for(const id of fr)for(const c of childrenOf(id)){if(inc.has(c)){continue}if(add(c))nx.push(c)}fr=nx}};
+  down(focus,DN);if(SD>0)for(const a of [...A].sort((x,y)=>(yr(P[x].b)??0)-(yr(P[y].b)??0)))if(a!==focus)down(a,SD);
+  const pp=new Map(),sec=[];
+  for(const [id] of inc){const ps=[];for(const f of parentsOf(id))for(const x of [f.h,f.w])if(x&&inc.has(x)&&!ps.includes(x))ps.push(x);if(ps.length){pp.set(id,ps[0]);for(const x of ps.slice(1))sec.push([x,id])}}
+  const kids=new Map();for(const [c,p] of pp){if(!kids.has(p))kids.set(p,[]);kids.get(p).push(c)}
+  const Y=new Map();for(const [id] of inc){const p=P[id],b=yr(p.b);if(b!=null)Y.set(id,b);else if(yr(p.d)!=null)Y.set(id,yr(p.d)-50)}
+  for(let it=0;it<200;it++){let ch=0;for(const [id] of inc){if(Y.has(id))continue;const p=pp.get(id);if(p&&Y.has(p)){Y.set(id,Y.get(p)+25);ch=1;continue}
+    for(const c of (kids.get(id)||[]))if(Y.has(c)){Y.set(id,Y.get(c)-25);ch=1;break}
+    if(!Y.has(id))for(const [x,c] of sec)if(x===id&&Y.has(c)){Y.set(id,Y.get(c)-25);ch=1;break}}if(!ch)break}
+  for(const [id] of inc)if(!Y.has(id))Y.set(id,0);
+  const ky=id=>Y.get(id);
+  const roots=[...inc.keys()].filter(id=>!pp.has(id)).sort((a,b)=>ky(a)-ky(b));
+  const H=d3.hierarchy({id:'__'},d=>d.id==='__'?roots.map(id=>({id})):(kids.get(d.id)||[]).sort((a,b)=>(A.has(b)-A.has(a))||ky(a)-ky(b)).map(id=>({id})));
+  d3.tree().nodeSize([CW+GX,CH+GY]).separation((a,b)=>a.parent===b.parent?1:1.15)(H);
+  const hx=new Map();H.each(n=>{if(n.data.id!=='__')hx.set(n.data.id,n.x)});
+  const CWX=CW+GX,cols=new Map(),pad=12,col=new Map(),spouseOf=new Map();
+  for(const [x,c] of sec)if(!pp.has(x)&&!kids.has(x)&&pp.has(c))spouseOf.set(x,pp.get(c));
+  const free=(c,y)=>{const L=cols.get(c);if(!L)return true;for(const v of L)if(Math.abs(v-y)<CH+pad)return false;return true};
+  const ord=[...inc.keys()].sort((a,b)=>(A.has(b)-A.has(a))||ky(a)-ky(b));
+  const later=[];
+  const place=id=>{const n=inc.get(id);n.y=ky(id)*YPX;const pa=pp.get(id);let c0=A.has(id)?0:(pa!=null&&col.has(pa)?col.get(pa):Math.round(hx.get(id)/CWX)),pr=1;const sp=spouseOf.get(id);
+    if(sp!=null){if(!col.has(sp))return false;c0=col.get(sp)+1}
+    let c=c0;for(let k=0;;k++){if(free(c0+k*pr,n.y)){c=c0+k*pr;break}if(k&&free(c0-k*pr,n.y)){c=c0-k*pr;break}}
+    if(!cols.has(c))cols.set(c,[]);cols.get(c).push(n.y);col.set(id,c);n.x=c*CWX;return true};
+  for(const id of ord)if(!place(id))later.push(id);
+  for(const id of later){spouseOf.delete(id);place(id)}
+  const nodes=[...inc.values()];
+  const links=[...[...pp].map(([c,p])=>({source:inc.get(p),target:inc.get(c)})),...sec.map(([p,c])=>({source:inc.get(p),target:inc.get(c),sec:1}))];
+  const f=inc.get(focus);FXY=[f.x,f.y];
+  return {nodes,links,capped};
+}
 function drawFamily(){
-  g.selectAll('*').remove();
+  g.selectAll('*').remove();fsd.disabled=!$('#fyr').checked;
   const seen={n:0,s:new Set()};
+  BYY=$('#fyr').checked;let nodes,links;
+  if(BYY){const yg=yearGraph();nodes=yg.nodes;links=yg.links;seen.n=yg.capped?8000:0}else{
   const dt=d3.tree().nodeSize([CW+GX,CH+GY]).separation((a,b)=>a.parent===b.parent?1:1.15);
   const dh=dt(d3.hierarchy(buildDesc(focus,0,+desc.value,seen)));
   seen.s.delete(focus);const ah=dt(d3.hierarchy(buildAnc(focus,0,+anc.value,seen)));
   ah.each(n=>{n.y=-n.y});
-  const nodes=[...dh.descendants(),...ah.descendants().slice(1)];
-  BYY=$('#fyr').checked;
-  if(BYY){const by=n=>{const p=P[n.data.id];const b=yr(p.b);return b!=null?b:(yr(p.d)!=null?yr(p.d)-50:null)};
+  nodes=[...dh.descendants(),...ah.descendants().slice(1)];
+  if(false){const by=n=>{const p=P[n.data.id];const b=yr(p.b);return b!=null?b:(yr(p.d)!=null?yr(p.d)-50:null)};
     let r0=by(dh);if(r0==null){const k=[...dh.descendants().map(n=>[n,1]),...ah.descendants().map(n=>[n,-1])].find(([n])=>by(n)!=null);r0=k?by(k[0])-k[1]*25*k[0].depth:0}
     dh.each(n=>{n.yv=n.parent?(by(n)??n.parent.yv+25):r0});ah.each(n=>{n.yv=n.parent?(by(n)??n.parent.yv-25):r0});
     const CWX=CW+GX,cols=new Map(),pad=12,ord=[dh,...ah.descendants().slice(1),...dh.descendants().slice(1)].sort((a,b)=>a.depth-b.depth);
@@ -266,10 +305,10 @@ function drawFamily(){
     for(const n of ord){n.y=n.yv*YPX;const c0=Math.round(n.x/CWX);let c=c0;for(let k=0;;k++){if(free(c0+k,n.y)){c=c0+k;break}if(k&&free(c0-k,n.y)){c=c0-k;break}}
       if(!cols.has(c))cols.set(c,[]);cols.get(c).push(n.y);n.x=c*CWX}
     FXY=[dh.x,dh.y]}else FXY=[0,0];
-  const links=[...dh.links(),...ah.links()];
+  links=[...dh.links(),...ah.links()];}
   g.append('g').selectAll('path').data(links).join('path').attr('class',d=>'lnk'+(d.target.data.alt?' alt':'')+(isLE(d.source.data.id,d.target.data.id)?' jl'+(isJF(d.source.data.id,d.target.data.id)?' jf':''):''))
     .attr('d',d=>{const sx=d.source.x,sy=d.source.y,tx=d.target.x,ty=d.target.y,dir=ty>sy?1:-1,my=sy+dir*Math.min(CH/2+GY/2,Math.max(CH/2+4,Math.abs(ty-sy)/2));return `M${sx},${sy+dir*CH/2}V${my}H${tx}V${ty-dir*CH/2}`});
-  const cards=g.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>{const p=P[d.data.id];return 'card '+p.sex+(LINE.has(d.data.id)?' jl'+(JOS.has(d.data.id)?' jf':''):'')+(d.data.id===focus&&d.depth===0?' focus':'')+(d.data.id===sel?' sel':'')+(d.data.dup?' dup':'')})
+  const cards=g.append('g').selectAll('g').data(nodes).join('g').attr('class',d=>{const p=P[d.data.id];return 'card '+p.sex+(LINE.has(d.data.id)?' jl'+(JOS.has(d.data.id)?' jf':''):'')+(d.data.id===focus&&(BYY||d.depth===0)?' focus':'')+(d.data.id===sel?' sel':'')+(d.data.dup?' dup':'')})
     .attr('transform',d=>`translate(${d.x-CW/2},${d.y-CH/2})`)
     .on('click',(e,d)=>{select(d.data.id)}).on('dblclick',(e,d)=>{setFocus(d.data.id)});
   cards.append('rect').attr('width',CW).attr('height',CH).attr('rx',10);
@@ -294,7 +333,7 @@ function fitFamily(anim=true,onFocus=false){
 $('#fit').onclick=()=>fitFamily();
 $('#zin').onclick=()=>svg.transition().call(zoom.scaleBy,1.3);
 $('#zout').onclick=()=>svg.transition().call(zoom.scaleBy,1/1.3);
-anc.onchange=desc.onchange=$('#fyr').onchange=()=>{saveSet();drawFamily()};
+anc.onchange=desc.onchange=fsd.onchange=$('#fyr').onchange=()=>{saveSet();drawFamily()};
 function setFocus(id){focus=id;select(id);showView('family');drawFamily();try{history.replaceState(null,'','#p-'+id)}catch(e){location.hash='p-'+id}}
 
 const side=$('#side');
