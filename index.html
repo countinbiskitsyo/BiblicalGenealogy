@@ -87,7 +87,7 @@ svg#fam:active,canvas#gc:active{cursor:grabbing}
 .hl .card.jl.sel rect:first-child{stroke:var(--pom)}
 .card.dup rect:first-child{stroke-dasharray:5 4;opacity:.55}.card.dup .bar{opacity:.35}
 .far text{display:none}
-path.rt{fill:none;stroke:none}.lnk.sl{stroke-dasharray:2 5;stroke-opacity:.45}path.rt.on{stroke:var(--pom);stroke-width:3;stroke-opacity:1}
+path.rt{fill:none;stroke:none}.mar{fill:none;stroke-width:2.2;stroke-opacity:.85}.mar.mh{stroke:var(--cedar)}.mar.mw{stroke:var(--fem)}.mdot{fill:var(--ink);opacity:.75}.lnk.sl{stroke-dasharray:2 5;stroke-opacity:.45}path.rt.on{stroke:var(--pom);stroke-width:3;stroke-opacity:1}
 .hl path.rt.jl{stroke:var(--hl)}.hl path.rt.jl.on{stroke:var(--pom)}path.rt.jl:not(.on){stroke-opacity:.85}
 .yax .ygl{stroke:var(--ink);stroke-opacity:.08}.yax .ylb{fill:var(--ink);opacity:.45;font:600 12px Inter,sans-serif}.far .lnk.jl,.far .card.jl rect:first-child{animation:none!important;filter:none!important}
 @keyframes pm{0%,100%{filter:drop-shadow(0 0 1px var(--hl))}50%{filter:drop-shadow(0 0 6px var(--hl))}}
@@ -114,7 +114,7 @@ path.rt{fill:none;stroke:none}.lnk.sl{stroke-dasharray:2 5;stroke-opacity:.45}pa
 <span class="info" id="finfo"></span>
 </div>
 <svg id="fam" aria-label="Family chart"></svg>
-<div class="legend"><span><i style="background:var(--cedar)"></i>Male</span><span><i style="background:var(--fem)"></i>Female</span><span><i style="background:var(--pom)"></i>Second parent set (dashed)</span><span title="With Line up by year on: each father has one family bar; a mother's line is a faint dotted curve, and if she sits far away it appears when you hover over her or her child">⋯ Mother's line (dotted; hover to see far ones)</span><span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus: Mary (Luke 3) slow glow · Joseph (Matthew 1) double pulse</span><span>Click to inspect · double-click to recentre · drag to pan</span></div>
+<div class="legend"><span><i style="background:var(--cedar)"></i>Male</span><span><i style="background:var(--fem)"></i>Female</span><span><i style="background:var(--pom)"></i>Second parent set (dashed)</span><span><i style="background:linear-gradient(90deg,var(--cedar) 50%,var(--fem) 50%)"></i>Marriage</span><span title="With Line up by year on: each father has one family bar; a mother's line is a faint dotted curve, and if she sits far away it appears when you hover over her or her child">⋯ Mother's line (dotted; hover to see far ones)</span><span class="jlk"><i style="background:var(--hl);box-shadow:0 0 6px var(--hl)"></i>Line of Jesus: Mary (Luke 3) slow glow · Joseph (Matthew 1) double pulse</span><span>Click to inspect · double-click to recentre · drag to pan</span></div>
 </section>
 <section class="view" id="v-graph">
 <div class="ctrl">
@@ -209,7 +209,7 @@ const fmtD=s=>{if(!s)return'';s=String(s);const m=s.match(/^FROM (.+) TO (.+)$/)
 const yr=s=>{if(!s)return null;s=String(s).replace(/^FROM /,'').split(' TO ')[0];const m=s.match(/(\d+)( B\.C\.)?$/);return m?(m[2]?-+m[1]:+m[1]):null};
 const yr2=s=>{const m=String(s||'').match(/ TO (.+)$/);return m?yr(m[1]):null};
 const life=p=>{const b=p.b,d=p.d;if(b||d)return (fmtD(b)||'?')+' – '+(fmtD(d)||(p.dead?'?':''));return ''};
-const APPV='8.34';
+const APPV='8.35';
 const LINE=new Set(),LEDGE=new Set();let HL=true;
 function buildLine(){const J='I324';if(!P[J])return;LINE.add(J);const f0=parentsOf(J)[0];const st=[];if(f0){for(const x of [f0.h,f0.w])if(x){LINE.add(x);LEDGE.add(x+'|'+J);st.push(x)}}
   for(let id of st){for(;;){const f=parentsOf(id)[0];const fa=f&&(f.h||f.w);if(!fa||LINE.has(fa)&&LEDGE.has(fa+'|'+id))break;LEDGE.add(fa+'|'+id);if(LINE.has(fa))break;LINE.add(fa);id=fa}}}
@@ -264,13 +264,24 @@ function yearGraph(){
   const pp=new Map(),sec=[];
   for(const [id] of inc){const ps=[];for(const f of parentsOf(id))for(const x of [f.h,f.w])if(x&&inc.has(x)&&!ps.includes(x))ps.push(x);if(ps.length){pp.set(id,ps[0]);for(const x of ps.slice(1))sec.push([x,id])}}
   const kids=new Map();for(const [c,p] of pp){if(!kids.has(p))kids.set(p,[]);kids.get(p).push(c)}
+  const spP=new Map();for(const id of [...inc.keys()])for(const fm of P[id].fams.map(x=>F[x]).filter(Boolean)){const o=fm.h===id?fm.w:fm.h;if(o&&P[o]&&!inc.has(o)&&add(o)){spP.set(o,id);for(const c of fm.c)if(inc.has(c)&&!spP.has(c))sec.push([o,c])}}
   const Y=new Map();for(const [id] of inc){const p=P[id],b=yr(p.b);if(b!=null)Y.set(id,b);else if(yr(p.d)!=null)Y.set(id,yr(p.d)-50)}
+  for(const [id] of inc){if(Y.has(id))continue;for(const fm of P[id].fams.map(x=>F[x]).filter(Boolean)){const o=fm.h===id?fm.w:fm.h;if(o&&inc.has(o)&&Y.has(o)){Y.set(id,Y.get(o)+(P[id].sex==='F'?5:-5));break}}}
   for(let it=0;it<200;it++){let ch=0;for(const [id] of inc){if(Y.has(id))continue;const p=pp.get(id);if(p&&Y.has(p)){Y.set(id,Y.get(p)+25);ch=1;continue}
     for(const c of (kids.get(id)||[]))if(Y.has(c)){Y.set(id,Y.get(c)-25);ch=1;break}
     if(!Y.has(id))for(const [x,c] of sec)if(x===id&&Y.has(c)){Y.set(id,Y.get(c)-25);ch=1;break}}if(!ch)break}
+  for(let it=0;it<3;it++)for(const [o,q] of spP)if(!Y.has(o)&&Y.has(q))Y.set(o,Y.get(q)+(P[o].sex==='F'?5:-5));
   for(const [id] of inc)if(!Y.has(id))Y.set(id,0);
   const ky=id=>Y.get(id),yy=id=>ky(id)*YPX,pad=14,CWX=CW+GX;
   const spouseOf=new Map();for(const [x,c] of sec)if(!pp.has(x)&&!kids.has(x)&&pp.has(c)&&!spouseOf.has(x))spouseOf.set(x,pp.get(c));
+  for(const [o,q] of spP)if(!spouseOf.has(o)&&!pp.has(o))spouseOf.set(o,q);
+  {const leaf=x=>!(kids.get(x)||[]).length;
+   for(const k in F){const fm=F[k],h=fm.h,w=fm.w;if(!h||!w||!inc.has(h)||!inc.has(w))continue;
+    let mv=null,to=null;if(leaf(w)&&!leaf(h)){mv=w;to=h}else if(leaf(h)&&!leaf(w)){mv=h;to=w}else if(leaf(h)&&leaf(w)){mv=w;to=h}
+    if(!mv||mv===focus||spouseOf.has(mv)||spouseOf.has(to))continue;const pa=pp.get(mv);
+    if(pa!=null&&(isLE(pa,mv)||(A.has(mv)&&A.has(pa))))continue;
+    if(pa!=null){sec.push([pa,mv]);const L=kids.get(pa);L.splice(L.indexOf(mv),1);pp.delete(mv)}
+    spouseOf.set(mv,to)}}
   const spList=new Map();for(const [x,h] of spouseOf){if(!spList.has(h))spList.set(h,[]);spList.get(h).push(x)}
   const kOrd=id=>{const k=(kids.get(id)||[]).slice().sort((a,b)=>ky(a)-ky(b));const i=k.findIndex(x=>A.has(x));if(i>=0&&k.length>2){const [x]=k.splice(i,1);k.splice(Math.floor(k.length/2),0,x)}return k};
   const mk=()=>({c:new Map(),n:[],lo:0,hi:0});
@@ -280,19 +291,21 @@ function yearGraph(){
   const card=(B,id,c)=>{occ(B,c,yy(id)-CH/2-pad,yy(id)+CH/2+pad);B.n.push([id,c])};
   const freeAt=(B,c,id)=>{const a=yy(id)-CH/2-pad,b=yy(id)+CH/2+pad,M=B.c.get(c);if(!M)return true;for(const [x,y] of M)if(a<y&&x<b)return false;return true};
   const build=id=>{const ks=kOrd(id),B=mk();let pc=0;
+    const SP=spList.get(id)||[];
     if(ks.length){const roots=[];let last=-Infinity;
       for(const k of ks){const K=build(k);let o=Math.max(last+1,B.n.length?B.lo-K.hi:0);while(!fits(B,K,o))o++;merge(B,K,o);roots.push(o);last=o}
       const f=roots[0],l=roots[roots.length-1],top=Math.min(...ks.map(k=>yy(k)))-CH/2;
-      for(let c=f;c<=l;c++)occ(B,c,yy(id)+CH/2,top);
       const si=ks.findIndex(x=>A.has(x));pc=si>=0?roots[si]:Math.round((f+l)/2);
       let best=null;for(let d=0;d<40&&best==null;d++)for(const c of d?[pc+d,pc-d]:[pc])if(freeAt(B,c,id)){best=c;break}
-      pc=best??pc;if(pc<f||pc>l)for(let c=Math.min(pc,f);c<=Math.max(pc,l);c++)occ(B,c,yy(id)+CH/2,top)}
-    card(B,id,pc);
-    for(const sp of (spList.get(id)||[])){let c=pc+1;while(!freeAt(B,c,sp))c++;card(B,sp,c);occ(B,c,yy(sp)+CH/2,(ks.length?Math.min(...ks.map(k=>yy(k)))-CH/2:yy(sp)+CH/2))}
+      pc=best??pc;card(B,id,pc);
+      for(const sp of SP){let c=null;for(let d=1;c==null;d++)for(const x of [pc+d,pc-d])if(freeAt(B,x,sp)){c=x;break}card(B,sp,c)}
+      for(let c=Math.min(f,pc);c<=Math.max(l,pc);c++)occ(B,c,yy(id)+CH/2,top)}
+    else{card(B,id,0);let d=1;for(const sp of SP){let c=null;for(;c==null;d++)for(const x of [d,-d])if(freeAt(B,x,sp)){c=x;break}card(B,sp,c)}}
     const sh=-pc,R=mk();for(const [c,L] of B.c)for(const [a,b] of L)occ(R,c+sh,a,b);for(const [n,c] of B.n)R.n.push([n,c+sh]);return R};
   const roots=[...inc.keys()].filter(id=>!pp.has(id)&&!spouseOf.has(id)).sort((a,b)=>(A.has(b)-A.has(a))||ky(a)-ky(b));
   const W=mk();let last=-Infinity;
   for(const r of roots){const K=build(r);let o=W.n.length?Math.max(W.lo-K.hi,last+1):0;if(!W.n.length)o=0;else{o=W.lo-K.hi;while(!fits(W,K,o))o++}merge(W,K,o);last=Math.max(last,o)}
+  {const pl=new Set(W.n.map(x=>x[0]));for(const id of inc.keys())if(!pl.has(id)){const K=build(id);let o=W.lo-K.hi;while(!fits(W,K,o))o++;merge(W,K,o);for(const [x] of K.n)pl.add(x)}}
   for(const [id,c] of W.n){const n=inc.get(id);n.x=c*CWX;n.y=yy(id)}
   const nodes=[...inc.values()];
   const links=[...[...pp].map(([c,p])=>({source:inc.get(p),target:inc.get(c)})),...sec.map(([p,c])=>({source:inc.get(p),target:inc.get(c),sec:1}))];
@@ -333,9 +346,24 @@ function drawFamily(){
       if(y==null)y=f.hi>=f.lo?f.hi:(f.lo+f.hi)/2;f.by=y;occ.push({y,x0:f.x0,x1:f.x1})}
     const LG=g.append('g');
     LG.selectAll('path.fc').data(FAM).join('path').attr('class','lnk fc').attr('d',f=>{let d=`M${f.x0},${f.by}H${f.x1}`;for(const p of f.ps)d+=`M${p.x},${p.y+CH/2}V${f.by}`;for(const c of f.cs)d+=`M${c.x},${f.by}V${c.y-CH/2}`;return d});
-    const SL=links.filter(l=>l.sec).map(l=>{const p=l.source,c=l.target,y0=p.y+CH/2,y1=c.y-CH/2,m=(y1-y0)*.5;return {p:p.data.id,c:c.data.id,near:Math.abs(p.x-c.x)<=3*(CW+GX),d:`M${p.x},${y0}C${p.x},${y0+m} ${c.x},${y1-m} ${c.x},${y1}`}});
+    const NM=new Map(nodes.map(n=>[n.data.id,n])),MR=[],NP=new Set();
+    const segHit=(x0,x1,y,ex)=>{const a=Math.min(x0,x1),b=Math.max(x0,x1);for(const n of nodes){if(ex.includes(n))continue;if(y>n.y-CH/2-3&&y<n.y+CH/2+3&&n.x+CW/2>a&&n.x-CW/2<b)return true}return false};
+    for(const k in F){const fm=F[k],h=NM.get(fm.h),w=NM.get(fm.w);if(!h||!w)continue;const dx=w.x-h.x,sg=Math.sign(dx)||1,hx=h.x+sg*CW/2,wx=w.x-sg*CW/2,gx=Math.abs(dx)<1?h.x+CW/2+GX/2:hx+sg*GX/2,my=(h.y+w.y)/2;
+      const ax=Math.abs(dx)<1?h.x+CW/2:hx,bx=Math.abs(dx)<1?w.x+CW/2:wx;
+      let near=Math.abs(dx)<=3*(CW+GX)&&!segHit(ax,gx,h.y,[h,w])&&!segHit(gx,bx,w.y,[h,w]),m;
+      if(near)m={d1:`M${ax},${h.y}H${gx}V${my}`,d2:`M${gx},${my}V${w.y}H${bx}`,d:`M${ax},${h.y}H${gx}V${w.y}H${bx}`};
+      else if(Math.abs(dx)<=6*(CW+GX)&&Math.abs(dx)>=1&&!segHit(ax,gx,h.y,[h,w])){const dn=w.y>h.y;
+        for(let k=0;k<8&&!near;k++){const by=dn?w.y-CH/2-8-k*10:w.y+CH/2+8+k*10;if(dn&&by<h.y)break;if(!dn&&by>h.y)break;
+          if(!segHit(gx,w.x,by,[h,w])){near=true;const ey=dn?w.y-CH/2:w.y+CH/2,mm=(h.y+by)/2;m={d1:`M${ax},${h.y}H${gx}V${mm}`,d2:`M${gx},${mm}V${by}H${w.x}V${ey}`,d:`M${ax},${h.y}H${gx}V${by}H${w.x}V${ey}`,my2:mm}}}}
+      if(!m)m={d:`M${ax},${h.y}H${gx}V${w.y}H${bx}`};
+      MR.push({p:h.data.id,c:w.data.id,near,gx,my:m.my2??my,...m});if(near)NP.add(h.data.id+'|'+w.data.id)}
+    const MN=MR.filter(m=>m.near),MG=LG.append('g').attr('class','mars');
+    MG.selectAll('path.mh').data(MN).join('path').attr('class','mar mh').attr('d',m=>m.d1);
+    MG.selectAll('path.mw').data(MN).join('path').attr('class','mar mw').attr('d',m=>m.d2);
+    MG.selectAll('circle').data(MN).join('circle').attr('class','mdot').attr('cx',m=>m.gx).attr('cy',m=>m.my).attr('r',4);
+    const SL=links.filter(l=>l.sec&&!(byC.get(l.target.data.id)||[]).some(f=>NP.has(f.data.id+'|'+l.source.data.id)||NP.has(l.source.data.id+'|'+f.data.id))).map(l=>{const p=l.source,c=l.target,y0=p.y+CH/2,y1=c.y-CH/2,m=(y1-y0)*.5;return {p:p.data.id,c:c.data.id,near:Math.abs(p.x-c.x)<=3*(CW+GX),d:`M${p.x},${y0}C${p.x},${y0+m} ${c.x},${y1-m} ${c.x},${y1}`}});
     LG.selectAll('path.sl').data(SL.filter(r=>r.near)).join('path').attr('class','lnk sl').attr('d',r=>r.d);
-    const RT=[...SL];for(const f of FAM)for(const p of f.ps)for(const c of f.cs)RT.push({p:p.data.id,c:c.data.id,d:`M${p.x},${p.y+CH/2}V${f.by}H${c.x}V${c.y-CH/2}`});
+    const RT=[...SL,...MR];for(const f of FAM)for(const p of f.ps)for(const c of f.cs)RT.push({p:p.data.id,c:c.data.id,d:`M${p.x},${p.y+CH/2}V${f.by}H${c.x}V${c.y-CH/2}`});
     LG.selectAll('path.rt').data(RT).join('path').attr('class',r=>'rt'+(isLE(r.p,r.c)?' lnk jl'+(isJF(r.p,r.c)?' jf':''):'')).attr('d',r=>r.d);
   }else
   g.append('g').selectAll('path').data(links).join('path').attr('class',d=>'lnk'+(d.target.data.alt?' alt':'')+(isLE(d.source.data.id,d.target.data.id)?' jl'+(isJF(d.source.data.id,d.target.data.id)?' jf':''):''))
